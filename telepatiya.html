@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Телепатія</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: { mystery: { ink: '#0f0f12', paper: '#f7f5f0', mist: '#e8e4dc' } },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Телепатія</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Телепатія</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Скажіть одночасно — чи збіглися думки?</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <a href="detective-cards.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Детективна гра</a>
+        <a href="guess-me.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Вгадай мене</a>
+        <a href="draw-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Малюй і вгадай</a>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Що в коробці?</a>
+        <a href="de-tse.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Де це?</a>
+        <span class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-violet-800 text-white dark:bg-violet-950 dark:text-violet-50 shadow-sm border border-violet-900 dark:border-violet-800" aria-current="page">Телепатія</span>
+        <a href="hrestyky-nulyky.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Хрестики-нулики</a>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Або?</a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <div class="px-4 pt-6 pb-4 lg:px-10 lg:pt-8 shrink-0">
+          <div class="max-w-3xl mx-auto text-center lg:text-left opacity-0" style="animation: tel-fade 0.45s ease-out forwards">
+            <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1">Гра на збіг</p>
+            <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white">Телепатія</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">150 завдань у випадковому порядку. Одночасно назвіть слово — потім «Далі» для наступного.</p>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 pb-12 min-h-0">
+          <div class="w-full max-w-3xl">
+            <div class="rounded-2xl shadow-card overflow-hidden border border-zinc-200/80 dark:border-zinc-700 bg-gradient-to-b from-violet-500 via-purple-600 to-violet-950 dark:from-violet-800 dark:via-purple-900 dark:to-violet-950">
+              <div class="w-full min-h-[min(52vh,480px)] max-h-[min(70vh,620px)] mx-auto flex flex-col">
+                <div id="screen-intro" class="flex-1 flex flex-col justify-center px-4 sm:px-10 py-10 text-center text-white">
+                  <p class="font-display text-2xl sm:text-3xl md:text-4xl leading-snug drop-shadow-md px-2">Нова гра?</p>
+                  <button type="button" id="btn-start" class="mt-10 mx-auto touch-target px-12 py-3.5 rounded-2xl font-semibold bg-white/20 text-white ring-1 ring-white/35 hover:bg-white/30 active:scale-[0.99] transition min-w-[160px]">
+                    Так
+                  </button>
+                </div>
+                <div id="screen-play" class="hidden flex-1 flex flex-col min-h-0">
+                  <div class="flex-1 min-h-0 flex flex-col justify-center px-4 sm:px-10 py-8 text-center text-white overflow-y-auto no-scrollbar">
+                    <p class="text-[10px] uppercase tracking-[0.25em] text-white/75 mb-4">Завдання</p>
+                    <p id="prompt-text" class="font-display text-xl sm:text-2xl md:text-3xl leading-snug drop-shadow-md px-1">—</p>
+                  </div>
+                  <div class="shrink-0 p-3 sm:p-4 border-t border-white/20">
+                    <button type="button" id="btn-next" class="w-full touch-target py-3.5 rounded-2xl font-semibold bg-white/20 text-white ring-1 ring-white/35 hover:bg-white/30 active:scale-[0.99] transition">
+                      Далі
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes tel-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <script>
+(function () {
+  const RAW = `
+Назвіть солодкий фрукт, який росте на дереві.
+Назвіть марку авто.
+Назвіть колір.
+Назвіть домашню тварину.
+Назвіть овоч.
+Назвіть напій.
+Назвіть щось кругле.
+Назвіть щось, що є в холодильнику.
+Назвіть предмет, який є на кухні.
+Назвіть популярний месенджер.
+Назвіть щось м’яке.
+Назвіть щось холодне.
+Назвіть щось гаряче.
+Назвіть країну в Європі.
+Назвіть столицю.
+Назвіть мову.
+Назвіть щось, що люди носять взимку.
+Назвіть предмет одягу.
+Назвіть взуття.
+Назвіть десерт.
+Назвіть щось солодке.
+Назвіть щось кисле.
+Назвіть щось червоне.
+Назвіть щось зелене.
+Назвіть щось жовте.
+Назвіть популярну соцмережу.
+Назвіть щось, що беруть у подорож.
+Назвіть щось, що можна подарувати.
+Назвіть квітку.
+Назвіть дерево.
+Назвіть щось, що росте в саду.
+Назвіть щось, що можна з’їсти на сніданок.
+Назвіть щось, що їдять увечері.
+Назвіть щось, що замовляють у кафе.
+Назвіть популярну страву.
+Назвіть фастфуд.
+Назвіть щось, що їдять руками.
+Назвіть щось, що можна пити з чашки.
+Назвіть щось, що кладуть у чай.
+Назвіть щось, що є в піці.
+Назвіть щось, що є в бургері.
+Назвіть фрукт червоного кольору.
+Назвіть ягоду.
+Назвіть цитрус.
+Назвіть щось, що можна купити в пекарні.
+Назвіть щось, що є в супермаркеті.
+Назвіть предмет у ванній кімнаті.
+Назвіть щось, що є в спальні.
+Назвіть щось, що стоїть на столі.
+Назвіть електронний пристрій.
+Назвіть щось, що заряджають.
+Назвіть бренд телефону.
+Назвіть сайт або додаток.
+Назвіть щось, без чого важко вийти з дому.
+Назвіть шкільний предмет.
+Назвіть канцелярську річ.
+Назвіть щось, чим можна писати.
+Назвіть щось, чим можна малювати.
+Назвіть музичний інструмент.
+Назвіть жанр музики.
+Назвіть співака.
+Назвіть співачку.
+Назвіть відомого актора.
+Назвіть відому акторку.
+Назвіть футболіста.
+Назвіть спортсмена.
+Назвіть блогера.
+Назвіть мультяшного героя.
+Назвіть героя Disney.
+Назвіть принцесу.
+Назвіть персонажа з мультфільму.
+Назвіть супергероя.
+Назвіть героя з фільму.
+Назвіть казкового персонажа.
+Назвіть щось, що літає.
+Назвіть птаха.
+Назвіть морську тварину.
+Назвіть дикого звіра.
+Назвіть тварину, яка живе вдома.
+Назвіть комаху.
+Назвіть щось, що є в парку.
+Назвіть щось, що є в школі.
+Назвіть щось, що є в лікарні.
+Назвіть щось, що є в машині.
+Назвіть щось, що є в літаку.
+Назвіть щось, що є в поїзді.
+Назвіть місто.
+Назвіть країну, куди хочеться поїхати.
+Назвіть місце для відпочинку.
+Назвіть щось, що беруть на пляж.
+Назвіть щось, що беруть у басейн.
+Назвіть щось, що потрібно взимку.
+Назвіть щось, що потрібно в дощ.
+Назвіть щось, що світить.
+Назвіть щось, що пахне приємно.
+Назвіть щось, що можна зламати.
+Назвіть щось, що можна загубити.
+Назвіть щось маленьке.
+Назвіть щось велике.
+Назвіть щось пухнасте.
+Назвіть щось страшне.
+Назвіть щось красиве.
+Назвіть щось дуже дороге.
+Назвіть щось безкоштовне.
+Назвіть щось, що дарують на день народження.
+Назвіть щось, що дарують дівчині.
+Назвіть щось, що дарують хлопцю.
+Назвіть щось романтичне.
+Назвіть місце для побачення.
+Назвіть щось, що роблять удвох.
+Назвіть щось, що роблять увечері.
+Назвіть щось, що роблять зранку.
+Назвіть щось, що роблять перед сном.
+Назвіть щось, що роблять у вихідний.
+Назвіть щось, що можна робити на відстані разом.
+Назвіть гру для двох.
+Назвіть щось, що викликає сміх.
+Назвіть щось, що дратує.
+Назвіть щось, що заспокоює.
+Назвіть запах, який усі знають.
+Назвіть предмет, який є майже в кожному домі.
+Назвіть щось квадратне.
+Назвіть щось прозоре.
+Назвіть щось металеве.
+Назвіть щось дерев’яне.
+Назвіть щось паперове.
+Назвіть щось скляне.
+Назвіть щось, що можна відкрити.
+Назвіть щось, що можна закрити.
+Назвіть щось, що має колесо.
+Назвіть транспорт.
+Назвіть щось, що гуде.
+Назвіть щось, що блимає.
+Назвіть щось, що можна натиснути.
+Назвіть щось, що можна ввімкнути.
+Назвіть щось, що можна вимкнути.
+Назвіть щось, що можна сховати в коробку.
+Назвіть щось, що легко впізнати на дотик.
+Назвіть смак морозива.
+Назвіть начинку для млинців.
+Назвіть смак чіпсів.
+Назвіть популярний соус.
+Назвіть щось, що асоціюється з Новим роком.
+Назвіть щось, що асоціюється з літом.
+Назвіть щось, що асоціюється з осінню.
+Назвіть щось, що асоціюється з весною.
+Назвіть щось, що асоціюється з зимою.
+Назвіть свято.
+Назвіть щось, що загадують на свято.
+Назвіть слово, яке асоціюється з коханням.
+`;
+
+  const TASKS = [...new Set(RAW.split(/\n/).map((s) => s.trim()).filter(Boolean))];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let deck = shuffle([...TASKS]);
+  let pos = 0;
+  let lastTask = '';
+
+  function pickNext() {
+    if (TASKS.length === 0) return '—';
+    let t;
+    let guard = 0;
+    do {
+      if (pos >= deck.length) {
+        deck = shuffle([...TASKS]);
+        pos = 0;
+      }
+      t = deck[pos++];
+      guard++;
+    } while (t === lastTask && guard < TASKS.length + 5);
+    lastTask = t;
+    return t;
+  }
+
+  const screenIntro = document.getElementById('screen-intro');
+  const screenPlay = document.getElementById('screen-play');
+  const promptText = document.getElementById('prompt-text');
+
+  function showPlay() {
+    screenIntro.classList.add('hidden');
+    screenPlay.classList.remove('hidden');
+    promptText.textContent = pickNext();
+  }
+
+  document.getElementById('btn-start').addEventListener('click', showPlay);
+  document.getElementById('btn-next').addEventListener('click', () => {
+    promptText.textContent = pickNext();
+  });
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+  }
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) setTheme(true);
+    else setTheme(false);
+  }
+  initTheme();
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  document.getElementById('btn-theme-mobile')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+  const sidebar = document.getElementById('sidebar-left');
+  const overlay = document.getElementById('nav-overlay');
+  function openNav() {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeNav() {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('btn-burger')?.addEventListener('click', openNav);
+  document.getElementById('btn-close-nav')?.addEventListener('click', closeNav);
+  overlay?.addEventListener('click', closeNav);
+})();
+  </script>
+</body>
+</html>

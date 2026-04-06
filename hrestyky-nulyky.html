@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Хрестики-нулики</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: { mystery: { ink: '#0f0f12', paper: '#f7f5f0', mist: '#e8e4dc' } },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+    .cell:disabled { cursor: default; opacity: 1; }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Хрестики-нулики</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Хрестики-<br/>нулики</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Раунди до обраної кількості перемог у матчі.</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <a href="detective-cards.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Детективна гра</a>
+        <a href="guess-me.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Вгадай мене</a>
+        <a href="draw-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Малюй і вгадай</a>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Що в коробці?</a>
+        <a href="de-tse.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Де це?</a>
+        <a href="telepatiya.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Телепатія</a>
+        <span class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-emerald-800 text-white dark:bg-emerald-950 dark:text-emerald-50 shadow-sm border border-emerald-900 dark:border-emerald-800" aria-current="page">Хрестики-нулики</span>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Або?</a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <div class="px-4 pt-6 pb-4 lg:px-10 lg:pt-8 shrink-0">
+          <div class="max-w-lg mx-auto text-center lg:text-left opacity-0" style="animation: xo-fade 0.45s ease-out forwards">
+            <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1">Два гравці</p>
+            <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white">Хрестики-нулики</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">Матч із раундів: хто першим набере обрану кількість перемог — виграв серію. Нічия в раунді не дає очка.</p>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 pb-10 min-h-0">
+          <div class="w-full max-w-lg">
+            <div class="rounded-2xl shadow-card border border-zinc-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-5">
+                <div>
+                  <label for="sel-target" class="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">Грати до перемог у матчі</label>
+                  <select id="sel-target" class="mt-1.5 w-full sm:w-48 touch-target px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <option value="1">1 перемога</option>
+                    <option value="3" selected>3 перемоги</option>
+                    <option value="5">5 перемог</option>
+                  </select>
+                </div>
+                <button type="button" id="btn-new-match" class="touch-target px-4 py-2.5 rounded-xl text-sm font-semibold border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0">
+                  Нова серія
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-1 text-sm">
+                <div class="flex items-center gap-3 font-semibold">
+                  <span class="text-emerald-600 dark:text-emerald-400">✕ <span id="score-x">0</span></span>
+                  <span class="text-zinc-300 dark:text-zinc-600">—</span>
+                  <span class="text-amber-600 dark:text-amber-400">○ <span id="score-o">0</span></span>
+                </div>
+                <span class="text-zinc-500 dark:text-zinc-400">Раунд <span id="round-num">1</span></span>
+              </div>
+              <p id="turn-label" class="text-sm text-zinc-600 dark:text-zinc-300 mb-4 min-h-[1.25rem]">Хід: ✕</p>
+
+              <div id="board" class="grid grid-cols-3 gap-2 sm:gap-3 aspect-square max-w-[min(100%,360px)] mx-auto">
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="0" aria-label="Клітинка 1"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="1" aria-label="Клітинка 2"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="2" aria-label="Клітинка 3"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="3" aria-label="Клітинка 4"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="4" aria-label="Клітинка 5"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="5" aria-label="Клітинка 6"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="6" aria-label="Клітинка 7"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="7" aria-label="Клітинка 8"></button>
+                <button type="button" class="cell touch-target aspect-square rounded-xl text-3xl sm:text-4xl font-bold border-2 border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/80 hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition text-emerald-600 dark:text-emerald-400" data-i="8" aria-label="Клітинка 9"></button>
+              </div>
+
+              <p id="status-msg" class="mt-4 text-center text-sm font-medium text-zinc-700 dark:text-zinc-200 min-h-[1.25rem]"></p>
+              <div id="round-actions" class="hidden mt-4">
+                <button type="button" id="btn-next-round" class="w-full touch-target py-3.5 rounded-xl font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-800 dark:hover:bg-emerald-700 border border-emerald-800 transition active:scale-[0.99]">
+                  Наступний раунд
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes xo-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <script>
+(function () {
+  const LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6],
+  ];
+
+  const cells = [...document.querySelectorAll('.cell')];
+  const scoreXEl = document.getElementById('score-x');
+  const scoreOEl = document.getElementById('score-o');
+  const roundNumEl = document.getElementById('round-num');
+  const turnLabel = document.getElementById('turn-label');
+  const statusMsg = document.getElementById('status-msg');
+  const roundActions = document.getElementById('round-actions');
+  const btnNextRound = document.getElementById('btn-next-round');
+  const selTarget = document.getElementById('sel-target');
+  const btnNewMatch = document.getElementById('btn-new-match');
+
+  let board = Array(9).fill(null);
+  let current = 'X';
+  let scoreX = 0;
+  let scoreO = 0;
+  let roundNum = 1;
+  let phase = 'playing';
+  let xStartsNext = true;
+
+  function targetWins() {
+    return parseInt(selTarget.value, 10) || 3;
+  }
+
+  function checkWinner(b) {
+    for (const [a, c, d] of LINES) {
+      if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    }
+    if (b.every(Boolean)) return 'draw';
+    return null;
+  }
+
+  function renderBoard() {
+    cells.forEach((btn, i) => {
+      const v = board[i];
+      btn.textContent = v === 'X' ? '✕' : v === 'O' ? '○' : '';
+      btn.disabled = phase !== 'playing' || v !== null;
+      btn.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'text-amber-600', 'dark:text-amber-400');
+      if (v === 'X') {
+        btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
+      } else if (v === 'O') {
+        btn.classList.add('text-amber-600', 'dark:text-amber-400');
+      }
+    });
+  }
+
+  function updateTurnLabel() {
+    if (phase !== 'playing') return;
+    turnLabel.textContent = current === 'X' ? 'Хід: ✕' : 'Хід: ○';
+  }
+
+  function endRound(winner) {
+    phase = 'round-over';
+    roundActions.classList.remove('hidden');
+    selTarget.disabled = true;
+
+    if (winner === 'draw') {
+      statusMsg.textContent = 'Нічия в раунді — очки не змінюються.';
+      roundNum += 1;
+    } else {
+      if (winner === 'X') scoreX += 1;
+      else scoreO += 1;
+      statusMsg.textContent = winner === 'X' ? '✕ виграв цей раунд!' : '○ виграв цей раунд!';
+      roundNum += 1;
+
+      const need = targetWins();
+      if (scoreX >= need || scoreO >= need) {
+        phase = 'match-over';
+        roundActions.classList.add('hidden');
+        statusMsg.textContent =
+          scoreX >= need
+            ? `✕ переміг у матчі (${need} перемог)!`
+            : `○ переміг у матчі (${need} перемог)!`;
+        btnNextRound.textContent = 'Нова серія';
+        roundActions.classList.remove('hidden');
+        cells.forEach((b) => { b.disabled = true; });
+        return;
+      }
+    }
+
+    xStartsNext = !xStartsNext;
+    btnNextRound.textContent = 'Наступний раунд';
+  }
+
+  function startRound() {
+    board = Array(9).fill(null);
+    current = xStartsNext ? 'X' : 'O';
+    phase = 'playing';
+    statusMsg.textContent = '';
+    roundActions.classList.add('hidden');
+    selTarget.disabled = scoreX > 0 || scoreO > 0 || roundNum > 1;
+    roundNumEl.textContent = String(roundNum);
+    scoreXEl.textContent = String(scoreX);
+    scoreOEl.textContent = String(scoreO);
+    renderBoard();
+    updateTurnLabel();
+  }
+
+  function newMatch() {
+    scoreX = 0;
+    scoreO = 0;
+    roundNum = 1;
+    xStartsNext = true;
+    selTarget.disabled = false;
+    btnNextRound.textContent = 'Наступний раунд';
+    startRound();
+  }
+
+  cells.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (phase !== 'playing') return;
+      const i = parseInt(btn.getAttribute('data-i'), 10);
+      if (board[i]) return;
+      board[i] = current;
+      const w = checkWinner(board);
+      renderBoard();
+      if (w) {
+        endRound(w);
+        roundNumEl.textContent = String(roundNum);
+        scoreXEl.textContent = String(scoreX);
+        scoreOEl.textContent = String(scoreO);
+        turnLabel.textContent = '';
+        return;
+      }
+      current = current === 'X' ? 'O' : 'X';
+      updateTurnLabel();
+    });
+  });
+
+  btnNextRound.addEventListener('click', () => {
+    if (phase === 'match-over') {
+      newMatch();
+      return;
+    }
+    startRound();
+  });
+
+  btnNewMatch.addEventListener('click', newMatch);
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+  }
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) setTheme(true);
+    else setTheme(false);
+  }
+  initTheme();
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  document.getElementById('btn-theme-mobile')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+  const sidebar = document.getElementById('sidebar-left');
+  const overlay = document.getElementById('nav-overlay');
+  function openNav() {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeNav() {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('btn-burger')?.addEventListener('click', openNav);
+  document.getElementById('btn-close-nav')?.addEventListener('click', closeNav);
+  overlay?.addEventListener('click', closeNav);
+
+  newMatch();
+})();
+  </script>
+</body>
+</html>

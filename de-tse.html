@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Де це?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            mystery: { ink: '#0f0f12', paper: '#f7f5f0', mist: '#e8e4dc' },
+          },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Де це?</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Де<br/>це?</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Швидше за всіх сфоткай предмет кольору з картки.</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <a href="detective-cards.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Детективна гра</a>
+        <a href="guess-me.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Вгадай мене</a>
+        <a href="draw-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Малюй і вгадай</a>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Що в коробці?</a>
+        <span class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-cyan-800 text-white dark:bg-cyan-950 dark:text-cyan-50 shadow-sm border border-cyan-900 dark:border-cyan-800" aria-current="page">Де це?</span>
+        <a href="telepatiya.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Телепатія</a>
+        <a href="hrestyky-nulyky.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Хрестики-нулики</a>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Або?</a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <div class="px-4 pt-6 pb-4 lg:px-10 lg:pt-8 shrink-0">
+          <div class="max-w-3xl mx-auto text-center lg:text-left opacity-0 animate-[dts-fade_0.45s_ease-out_forwards]">
+            <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1">Гра на реакцію</p>
+            <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white">Де це?</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">Перший, хто зробить фото найближчого предмета вибраного кольору, отримує очко — на екрані лише підказка-колір.</p>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 pb-12 min-h-0">
+          <div class="w-full max-w-lg">
+            <div id="screen-ready" class="rounded-2xl shadow-card border border-zinc-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 sm:p-10 text-center">
+              <p class="font-display text-2xl sm:text-3xl text-zinc-900 dark:text-white leading-snug">Готові до нового раунду?</p>
+              <button type="button" id="btn-yes" class="mt-8 touch-target w-full sm:w-auto sm:min-w-[200px] py-3.5 px-10 rounded-xl font-semibold bg-cyan-700 text-white hover:bg-cyan-800 dark:bg-cyan-800 dark:hover:bg-cyan-700 border border-cyan-800 shadow-md transition active:scale-[0.99]">
+                Так
+              </button>
+            </div>
+
+            <div id="screen-round" class="hidden rounded-2xl shadow-card border-2 overflow-hidden min-h-[280px] flex flex-col" data-round-card>
+              <div class="flex-1 flex flex-col items-center justify-center px-6 py-10 text-center" id="color-stage">
+                <p class="text-[10px] uppercase tracking-[0.28em] mb-4 opacity-80" id="color-hint-label" style="color: inherit;">Колір раунду</p>
+                <p id="color-name" class="font-display text-4xl sm:text-5xl font-medium leading-tight drop-shadow-sm">—</p>
+                <p class="text-sm mt-6 max-w-xs opacity-90" id="color-sub" style="color: inherit;">Знайди і сфотографуй найближчий предмет цього кольору.</p>
+              </div>
+              <div class="shrink-0 p-4 border-t border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5">
+                <button type="button" id="btn-next" class="touch-target w-full py-3.5 rounded-xl font-semibold bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:opacity-95 transition active:scale-[0.99]">
+                  Наступний раунд
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes dts-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <script>
+(function () {
+  const COLORS = [
+    { name: 'Червоний', hex: '#dc2626', cardBg: '#fef2f2', cardBgDark: '#450a0a', hint: '#991b1b' },
+    { name: 'Синій', hex: '#2563eb', cardBg: '#eff6ff', cardBgDark: '#172554', hint: '#1d4ed8' },
+    { name: 'Зелений', hex: '#16a34a', cardBg: '#f0fdf4', cardBgDark: '#14532d', hint: '#15803d' },
+    { name: 'Жовтий', hex: '#ca8a04', cardBg: '#fefce8', cardBgDark: '#422006', hint: '#a16207' },
+    { name: 'Помаранчевий', hex: '#ea580c', cardBg: '#fff7ed', cardBgDark: '#431407', hint: '#c2410c' },
+    { name: 'Фіолетовий', hex: '#9333ea', cardBg: '#faf5ff', cardBgDark: '#3b0764', hint: '#7e22ce' },
+    { name: 'Рожевий', hex: '#db2777', cardBg: '#fdf2f8', cardBgDark: '#500724', hint: '#be185d' },
+    { name: 'Бірюзовий', hex: '#0d9488', cardBg: '#f0fdfa', cardBgDark: '#134e4a', hint: '#0f766e' },
+    { name: 'Блакитний', hex: '#0891b2', cardBg: '#ecfeff', cardBgDark: '#164e63', hint: '#0e7490' },
+    { name: 'Коричневий', hex: '#92400e', cardBg: '#fffbeb', cardBgDark: '#451a03', hint: '#78350f' },
+    { name: 'Бордовий', hex: '#9f1239', cardBg: '#fff1f2', cardBgDark: '#4c0519', hint: '#881337' },
+    { name: 'Лаймовий', hex: '#65a30d', cardBg: '#f7fee7', cardBgDark: '#1a2e05', hint: '#4d7c0f' },
+    { name: 'Малиновий', hex: '#c026d3', cardBg: '#fdf4ff', cardBgDark: '#4a044e', hint: '#a21caf' },
+    { name: 'Оливковий', hex: '#4d7c0f', cardBg: '#f7fee7', cardBgDark: '#1c2e0a', hint: '#3f6212' },
+    { name: 'Сірий', hex: '#57534e', cardBg: '#f5f5f4', cardBgDark: '#1c1917', hint: '#44403c' },
+    { name: 'Чорний', hex: '#171717', cardBg: '#f5f5f5', cardBgDark: '#262626', hint: '#404040' },
+    { name: 'Білий', hex: '#fafafa', cardBg: '#262626', cardBgDark: '#171717', hint: '#e5e5e5' },
+    { name: 'Золотий', hex: '#d97706', cardBg: '#fffbeb', cardBgDark: '#422006', hint: '#b45309' },
+    { name: 'М’ятний', hex: '#14b8a6', cardBg: '#f0fdfa', cardBgDark: '#134e4a', hint: '#0d9488' },
+    { name: 'Індиго', hex: '#4f46e5', cardBg: '#eef2ff', cardBgDark: '#312e81', hint: '#4338ca' },
+  ];
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let deck = shuffle(COLORS);
+  let index = 0;
+
+  const screenReady = document.getElementById('screen-ready');
+  const screenRound = document.getElementById('screen-round');
+  const colorName = document.getElementById('color-name');
+  const colorStage = document.getElementById('color-stage');
+  const colorHintLabel = document.getElementById('color-hint-label');
+  const colorSub = document.getElementById('color-sub');
+  const roundCard = document.querySelector('[data-round-card]');
+
+  function isDark() {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  function pickNext() {
+    if (index >= deck.length) {
+      deck = shuffle(COLORS);
+      index = 0;
+    }
+    const c = deck[index];
+    index += 1;
+    return c;
+  }
+
+  function applyRound(c) {
+    const dark = isDark();
+    const bg = dark ? c.cardBgDark : c.cardBg;
+    roundCard.style.backgroundColor = bg;
+    roundCard.style.borderColor = c.hex;
+    colorName.textContent = c.name;
+    colorName.style.color = c.hex;
+    const hint = c.hint;
+    colorHintLabel.style.color = hint;
+    colorSub.style.color = hint;
+    colorStage.style.color = hint;
+  }
+
+  function showReady() {
+    screenReady.classList.remove('hidden');
+    screenRound.classList.add('hidden');
+  }
+
+  function showRound() {
+    const c = pickNext();
+    applyRound(c);
+    screenReady.classList.add('hidden');
+    screenRound.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-yes').addEventListener('click', showRound);
+  document.getElementById('btn-next').addEventListener('click', showReady);
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+    if (!screenRound.classList.contains('hidden') && colorName.textContent !== '—') {
+      const name = colorName.textContent;
+      const c = COLORS.find((x) => x.name === name);
+      if (c) applyRound(c);
+    }
+  }
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) setTheme(true);
+    else setTheme(false);
+  }
+  initTheme();
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  document.getElementById('btn-theme-mobile')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+  const sidebar = document.getElementById('sidebar-left');
+  const overlay = document.getElementById('nav-overlay');
+  function openNav() {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeNav() {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('btn-burger')?.addEventListener('click', openNav);
+  document.getElementById('btn-close-nav')?.addEventListener('click', closeNav);
+  overlay?.addEventListener('click', closeNav);
+})();
+  </script>
+</body>
+</html>

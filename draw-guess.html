@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Малюй і вгадай</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: { mystery: { ink: '#0f0f12', paper: '#f7f5f0', mist: '#e8e4dc' } },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes confetti-fall {
+      0% { transform: translateY(-12vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0.85; }
+    }
+    @keyframes x-pop {
+      0% { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+      35% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      animation: confetti-fall linear forwards;
+      pointer-events: none;
+    }
+    .fail-x {
+      position: absolute;
+      font-size: clamp(2.5rem, 12vw, 5rem);
+      font-weight: 900;
+      color: rgba(220, 38, 38, 0.85);
+      text-shadow: 0 2px 0 rgba(0,0,0,0.15);
+      animation: x-pop 0.45s ease-out forwards;
+      pointer-events: none;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="fx-layer" class="fixed inset-0 z-[100] pointer-events-none overflow-hidden"></div>
+
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Малюй і вгадай</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Малюй<br/>і вгадай</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Намалюй за час — інші вгадують.</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <a href="detective-cards.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Детективна гра</a>
+        <a href="guess-me.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Вгадай мене</a>
+        <span class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-teal-800 text-white dark:bg-teal-950 dark:text-teal-50 shadow-sm border border-teal-900 dark:border-teal-800" aria-current="page">Малюй і вгадай</span>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Що в коробці?</a>
+        <a href="de-tse.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Де це?</a>
+        <a href="telepatiya.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Телепатія</a>
+        <a href="hrestyky-nulyky.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Хрестики-нулики</a>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">Або?</a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0 lg:min-h-screen">
+      <div class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <!-- Setup -->
+        <div id="screen-setup" class="flex-1 flex flex-col px-4 py-8 lg:px-10 max-w-xl mx-auto w-full">
+          <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1">Раунди</p>
+          <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white">Налаштування гри</h2>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2 mb-8">Обери скільки гравців, скільки раундів і скільки часу на малюнок.</p>
+
+          <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2" for="inp-players">Скільки гравців (1–10)</label>
+          <input type="number" id="inp-players" min="1" max="10" value="2" class="w-full touch-target px-3 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white mb-1" />
+          <p id="hint-players" class="text-xs text-zinc-500 mb-6">Удвох рахунок чесніший, якщо кількість раундів парна.</p>
+
+          <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2" for="inp-rounds">Кількість раундів</label>
+          <input type="number" id="inp-rounds" min="1" max="30" value="4" class="w-full touch-target px-3 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white mb-1" />
+          <p id="hint-rounds" class="text-xs text-amber-700 dark:text-amber-400 mb-6 hidden">Для двох гравців потрібна парна кількість раундів — значення скориговано.</p>
+
+          <p class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Час на малюнок</p>
+          <div class="flex flex-wrap gap-2 mb-8" id="draw-time-btns">
+            <button type="button" data-sec="60" class="draw-time-btn touch-target px-4 py-2.5 rounded-lg border-2 border-teal-600 bg-teal-600 text-white font-semibold text-sm">60 с</button>
+            <button type="button" data-sec="120" class="draw-time-btn touch-target px-4 py-2.5 rounded-lg border-2 border-zinc-300 dark:border-zinc-600 font-semibold text-sm">120 с</button>
+            <button type="button" data-sec="180" class="draw-time-btn touch-target px-4 py-2.5 rounded-lg border-2 border-zinc-300 dark:border-zinc-600 font-semibold text-sm">180 с</button>
+          </div>
+
+          <button type="button" id="btn-start" class="touch-target w-full py-4 rounded-xl font-display text-lg bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-800 dark:hover:bg-teal-700 border border-teal-800 shadow-md transition active:scale-[0.99]">
+            Почати гру
+          </button>
+        </div>
+
+        <!-- Game -->
+        <div id="screen-game" class="hidden flex-1 flex flex-col min-h-0">
+          <div class="shrink-0 px-4 py-3 lg:px-8 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400">Раунд <span id="lbl-round">1</span> / <span id="lbl-rounds-total">4</span></p>
+              <p class="font-display text-lg text-zinc-900 dark:text-white" id="lbl-phase-title">Малювання</p>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400" id="lbl-artist">—</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400">Таймер</p>
+              <p class="font-display text-3xl tabular-nums text-teal-700 dark:text-teal-400" id="lbl-timer">60</p>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+            <div class="flex-1 flex flex-col min-h-0 p-3 lg:p-6 overflow-y-auto">
+              <div id="draw-tools" class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="text-xs text-zinc-500 dark:text-zinc-400 w-full sm:w-auto">Колір:</span>
+                <div id="palette" class="flex flex-wrap gap-1.5"></div>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400 ml-0 sm:ml-3">Пензель:</span>
+                <input type="range" id="inp-brush" min="2" max="28" value="6" class="w-28 accent-teal-600" />
+                <button type="button" id="btn-clear" class="touch-target px-3 py-2 text-sm rounded-lg border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800">Очистити</button>
+              </div>
+
+              <div class="relative rounded-2xl shadow-card border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 overflow-hidden flex-1 min-h-[240px] max-h-[min(58vh,560px)] mx-auto w-full max-w-3xl">
+                <canvas id="canvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair block"></canvas>
+                <div id="canvas-blocker" class="hidden absolute inset-0 bg-zinc-900/0 z-10 cursor-default"></div>
+              </div>
+
+              <div id="guess-actions" class="hidden mt-4 max-w-3xl mx-auto w-full">
+                <p class="text-center font-display text-xl text-zinc-900 dark:text-white mb-2">Що намальовано?</p>
+                <p class="text-center text-sm text-zinc-600 dark:text-zinc-400 mb-4">60 секунд на обговорення — потім натисніть результат.</p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                  <button type="button" id="btn-hit" class="touch-target flex-1 sm:flex-none sm:min-w-[160px] py-3.5 rounded-xl font-semibold bg-emerald-600 text-white hover:bg-emerald-500 border border-emerald-700">Вгадав</button>
+                  <button type="button" id="btn-miss" class="touch-target flex-1 sm:flex-none sm:min-w-[160px] py-3.5 rounded-xl font-semibold bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-white hover:bg-zinc-300 dark:hover:bg-zinc-600 border border-zinc-300 dark:border-zinc-600">Не вгадав</button>
+                </div>
+              </div>
+
+              <div id="game-over-panel" class="hidden mt-6 text-center max-w-md mx-auto">
+                <p class="font-display text-2xl text-zinc-900 dark:text-white mb-4">Гру завершено!</p>
+                <button type="button" id="btn-again" class="touch-target px-8 py-3 rounded-xl font-semibold bg-teal-700 text-white border border-teal-800">Грати знову</button>
+              </div>
+            </div>
+
+            <!-- Score desktop -->
+            <aside class="hidden lg:flex lg:w-[260px] shrink-0 border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/50 flex-col p-5">
+              <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-3">Рахунок вгадувань</p>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Очко отримує кожен, хто не малював, якщо вгадали.</p>
+              <ul id="score-list" class="space-y-2 text-sm"></ul>
+            </aside>
+          </div>
+
+          <!-- Score mobile -->
+          <div class="lg:hidden shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 px-4 py-3">
+            <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">Рахунок</p>
+            <ul id="score-list-mobile" class="flex flex-wrap gap-x-4 gap-y-1 text-sm"></ul>
+          </div>
+
+          <div id="ready-banner" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-5 bg-zinc-950/55 dark:bg-black/65 backdrop-blur-[3px]" aria-modal="true" role="dialog">
+            <div class="max-w-md w-full rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-2xl p-7 sm:p-8 text-center">
+              <p class="font-display text-2xl sm:text-3xl text-zinc-900 dark:text-white mb-2 leading-snug" id="ready-banner-title">Готовий до нового раунду?</p>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-7 leading-relaxed" id="ready-banner-sub">Натисніть «Так», коли всі готові — тоді запуститься таймер.</p>
+              <button type="button" id="btn-ready-yes" class="touch-target w-full py-3.5 rounded-xl font-semibold bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-800 dark:hover:bg-teal-700 border border-teal-800 shadow-md transition active:scale-[0.99]">
+                Так
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+(function () {
+  const COLORS = [
+    '#0f172a', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2',
+    '#2563eb', '#7c3aed', '#db2777', '#ffffff', '#78716c', '#000000',
+  ];
+
+  let drawSeconds = 60;
+  const GUESS_SECONDS = 60;
+  let numPlayers = 2;
+  let totalRounds = 4;
+  let currentRound = 0;
+  /** @type {number[]} */
+  let scores = [];
+  let timerId = null;
+  let phase = 'idle';
+  let canvas, ctx;
+  let drawing = false;
+  let lastX, lastY;
+  let brush = 6;
+  let strokeColor = COLORS[5];
+  let canvasBound = false;
+  let onResizeCanvas = null;
+
+  const el = (id) => document.getElementById(id);
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+  }
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) setTheme(true);
+    else setTheme(false);
+  }
+  initTheme();
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  document.getElementById('btn-theme-mobile')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+  const sidebar = document.getElementById('sidebar-left');
+  const overlay = document.getElementById('nav-overlay');
+  function openNav() {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeNav() {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('btn-burger')?.addEventListener('click', openNav);
+  document.getElementById('btn-close-nav')?.addEventListener('click', closeNav);
+  overlay?.addEventListener('click', closeNav);
+
+  function playerLabel(i) {
+    return 'Гравець ' + (i + 1);
+  }
+
+  function buildPalette() {
+    const p = el('palette');
+    p.innerHTML = '';
+    COLORS.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-9 h-9 rounded-full border-2 border-zinc-300 dark:border-zinc-600 shrink-0 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 focus:outline-none focus:ring-2 focus:ring-teal-500';
+      b.style.background = c;
+      b.setAttribute('aria-label', 'Колір');
+      if (c === '#ffffff' || c === '#000000') b.classList.add('ring-1', 'ring-zinc-400');
+      if (c === strokeColor) b.classList.add('ring-2', 'ring-teal-500');
+      b.addEventListener('click', () => {
+        strokeColor = c;
+        p.querySelectorAll('button').forEach((x) => x.classList.remove('ring-2', 'ring-teal-500'));
+        b.classList.add('ring-2', 'ring-teal-500');
+      });
+      p.appendChild(b);
+    });
+    if (!p.querySelector('.ring-teal-500')) p.querySelector('button')?.classList.add('ring-2', 'ring-teal-500');
+  }
+
+  function resizeCanvas() {
+    if (!canvas) return;
+    const wrap = canvas.parentElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.fillStyle = isDark ? '#27272a' : '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function clearCanvas() {
+    if (!ctx || !canvas) return;
+    const w = canvas.width / (Math.min(window.devicePixelRatio || 1, 2));
+    const h = canvas.height / (Math.min(window.devicePixelRatio || 1, 2));
+    const isDark = document.documentElement.classList.contains('dark');
+    ctx.fillStyle = isDark ? '#27272a' : '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function getArtistIndex() {
+    return currentRound % numPlayers;
+  }
+
+  function renderScores() {
+    const mk = (container) => {
+      container.innerHTML = '';
+      for (let i = 0; i < numPlayers; i++) {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between gap-4 py-2 border-b border-zinc-100 dark:border-zinc-800';
+        li.innerHTML = `<span>${playerLabel(i)}</span><span class="font-semibold tabular-nums">${scores[i]}</span>`;
+        container.appendChild(li);
+      }
+    };
+    mk(el('score-list'));
+    const mob = el('score-list-mobile');
+    mob.innerHTML = '';
+    for (let i = 0; i < numPlayers; i++) {
+      const li = document.createElement('li');
+      li.textContent = `${playerLabel(i)}: ${scores[i]}`;
+      li.className = 'tabular-nums';
+      mob.appendChild(li);
+    }
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function runTimer(seconds, onDone) {
+    stopTimer();
+    let left = seconds;
+    el('lbl-timer').textContent = String(left);
+    timerId = setInterval(() => {
+      left--;
+      el('lbl-timer').textContent = String(Math.max(0, left));
+      if (left <= 0) {
+        stopTimer();
+        onDone();
+      }
+    }, 1000);
+  }
+
+  function showConfetti() {
+    const layer = el('fx-layer');
+    const colors = ['#f472b6', '#22d3ee', '#a78bfa', '#facc15', '#4ade80', '#fb7185', '#38bdf8'];
+    for (let i = 0; i < 72; i++) {
+      const d = document.createElement('div');
+      d.className = 'confetti-piece';
+      d.style.left = Math.random() * 100 + '%';
+      d.style.top = (-5 - Math.random() * 20) + '%';
+      d.style.background = colors[i % colors.length];
+      d.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+      d.style.animationDelay = Math.random() * 0.4 + 's';
+      layer.appendChild(d);
+    }
+    setTimeout(() => { layer.innerHTML = ''; }, 3200);
+  }
+
+  function showFailX() {
+    const layer = el('fx-layer');
+    for (let i = 0; i < 14; i++) {
+      const x = document.createElement('div');
+      x.className = 'fail-x';
+      x.textContent = '✕';
+      x.style.left = Math.random() * 82 + 4 + '%';
+      x.style.top = Math.random() * 75 + 5 + '%';
+      x.style.animationDelay = i * 0.04 + 's';
+      layer.appendChild(x);
+    }
+    setTimeout(() => { layer.innerHTML = ''; }, 2200);
+  }
+
+  function setDrawToolsEnabled(on) {
+    el('draw-tools').classList.toggle('opacity-40', !on);
+    el('draw-tools').querySelectorAll('button, input').forEach((n) => {
+      n.toggleAttribute('disabled', !on);
+    });
+    el('canvas-blocker').classList.toggle('hidden', on);
+  }
+
+  function startDrawPhase() {
+    stopTimer();
+    hideReadyBanner();
+    phase = 'draw';
+    el('lbl-phase-title').textContent = 'Час малювати';
+    const art = getArtistIndex();
+    el('lbl-artist').textContent =
+      numPlayers === 1
+        ? 'Малюй що завгодно — потім вгадай сам або з друзями поруч.'
+        : `Малює: ${playerLabel(art)}. Інші не підглядають у слово (як домовитесь).`;
+    el('guess-actions').classList.add('hidden');
+    el('game-over-panel').classList.add('hidden');
+    setDrawToolsEnabled(true);
+    clearCanvas();
+    runTimer(drawSeconds, () => {
+      if (phase !== 'draw') return;
+      startGuessPhase();
+    });
+  }
+
+  function startGuessPhase() {
+    phase = 'guess';
+    stopTimer();
+    el('lbl-phase-title').textContent = 'Час вгадувати';
+    const art = getArtistIndex();
+    el('lbl-artist').textContent =
+      numPlayers === 1
+        ? 'Подивись на малюнок і чесно оціни, чи вгадали (для веселощів).'
+        : `Вгадують усі, крім ${playerLabel(art)}.`;
+    setDrawToolsEnabled(false);
+    el('guess-actions').classList.remove('hidden');
+    runTimer(GUESS_SECONDS, onGuessTimeUp);
+  }
+
+  function onGuessTimeUp() {
+    if (phase !== 'guess') return;
+    phase = 'feedback';
+    stopTimer();
+    el('guess-actions').classList.add('hidden');
+    showFailX();
+    setTimeout(showReadyAfterRound, 1800);
+  }
+
+  function awardGuessers(hit) {
+    if (!hit || numPlayers < 2) return;
+    const art = getArtistIndex();
+    for (let i = 0; i < numPlayers; i++) {
+      if (i !== art) scores[i] += 1;
+    }
+    renderScores();
+  }
+
+  function onGuessResult(hit) {
+    if (phase !== 'guess') return;
+    phase = 'feedback';
+    stopTimer();
+    el('guess-actions').classList.add('hidden');
+    if (hit) {
+      showConfetti();
+      awardGuessers(true);
+    } else {
+      showFailX();
+    }
+    const delay = hit ? 2200 : 1800;
+    setTimeout(showReadyAfterRound, delay);
+  }
+
+  function hideReadyBanner() {
+    el('ready-banner').classList.add('hidden');
+  }
+
+  function showReadyFirstRound() {
+    phase = 'ready';
+    stopTimer();
+    el('lbl-phase-title').textContent = 'Пауза';
+    el('lbl-artist').textContent = 'Є час обговорити правила й налаштуватися.';
+    el('lbl-timer').textContent = '—';
+    el('ready-banner-title').textContent = 'Готовий до нового раунду?';
+    el('ready-banner-sub').textContent =
+      'Коли всі готові, натисніть «Так» — почнеться таймер малювання першого раунду.';
+    setDrawToolsEnabled(false);
+    el('guess-actions').classList.add('hidden');
+    el('game-over-panel').classList.add('hidden');
+    el('ready-banner').classList.remove('hidden');
+  }
+
+  function showReadyAfterRound() {
+    if (phase !== 'feedback') return;
+    currentRound++;
+    if (currentRound >= totalRounds) {
+      hideReadyBanner();
+      endGame();
+      return;
+    }
+    phase = 'ready';
+    stopTimer();
+    el('lbl-round').textContent = String(currentRound + 1);
+    el('lbl-phase-title').textContent = 'Пауза';
+    el('lbl-artist').textContent = 'Можна обговорити раунд і відпочити перед наступним малюванням.';
+    el('lbl-timer').textContent = '—';
+    el('ready-banner-title').textContent = 'Готовий до нового раунду?';
+    el('ready-banner-sub').textContent =
+      'Натисніть «Так», коли всі готові — запуститься таймер наступного раунду.';
+    setDrawToolsEnabled(false);
+    el('guess-actions').classList.add('hidden');
+    el('ready-banner').classList.remove('hidden');
+  }
+
+  function onReadyYes() {
+    if (phase !== 'ready') return;
+    hideReadyBanner();
+    startDrawPhase();
+  }
+
+  function endGame() {
+    phase = 'over';
+    stopTimer();
+    hideReadyBanner();
+    el('lbl-phase-title').textContent = 'Фініш';
+    el('lbl-artist').textContent = 'Дивіться підсумок у рахунку.';
+    el('lbl-timer').textContent = '—';
+    el('game-over-panel').classList.remove('hidden');
+    setDrawToolsEnabled(false);
+  }
+
+  function validateSetup() {
+    numPlayers = Math.min(10, Math.max(1, parseInt(el('inp-players').value, 10) || 1));
+    el('inp-players').value = String(numPlayers);
+    let r = Math.min(30, Math.max(1, parseInt(el('inp-rounds').value, 10) || 4));
+    const hint = el('hint-rounds');
+    if (numPlayers === 2 && r % 2 !== 0) {
+      r += 1;
+      el('inp-rounds').value = String(r);
+      hint.classList.remove('hidden');
+    } else {
+      hint.classList.add('hidden');
+    }
+    totalRounds = r;
+  }
+
+  document.querySelectorAll('.draw-time-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      drawSeconds = parseInt(b.getAttribute('data-sec'), 10);
+      document.querySelectorAll('.draw-time-btn').forEach((x) => {
+        x.classList.remove('border-teal-600', 'bg-teal-600', 'text-white');
+        x.classList.add('border-zinc-300', 'dark:border-zinc-600');
+      });
+      b.classList.add('border-teal-600', 'bg-teal-600', 'text-white');
+      b.classList.remove('border-zinc-300', 'dark:border-zinc-600');
+    });
+  });
+
+  function posOnCanvas(e) {
+    const r = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return { x: cx, y: cy };
+  }
+  function startDraw(e) {
+    if (phase !== 'draw') return;
+    e.preventDefault();
+    drawing = true;
+    const p = posOnCanvas(e);
+    lastX = p.x;
+    lastY = p.y;
+  }
+  function moveDraw(e) {
+    if (!drawing || phase !== 'draw') return;
+    e.preventDefault();
+    const p = posOnCanvas(e);
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = brush;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x;
+    lastY = p.y;
+  }
+  function endDraw(e) {
+    if (e.cancelable) e.preventDefault();
+    drawing = false;
+  }
+
+  function bindCanvasOnce() {
+    if (canvasBound) return;
+    canvasBound = true;
+    canvas = el('canvas');
+    ctx = canvas.getContext('2d');
+    buildPalette();
+    onResizeCanvas = () => resizeCanvas();
+    window.addEventListener('resize', onResizeCanvas);
+    el('inp-brush').addEventListener('input', () => {
+      brush = parseInt(el('inp-brush').value, 10);
+    });
+    el('btn-clear').addEventListener('click', () => {
+      if (phase === 'draw') clearCanvas();
+    });
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+    el('btn-hit').addEventListener('click', () => onGuessResult(true));
+    el('btn-miss').addEventListener('click', () => onGuessResult(false));
+    el('btn-ready-yes').addEventListener('click', onReadyYes);
+  }
+
+  el('btn-start').addEventListener('click', () => {
+    validateSetup();
+    scores = Array(numPlayers).fill(0);
+    currentRound = 0;
+    el('screen-setup').classList.add('hidden');
+    el('screen-game').classList.remove('hidden');
+    el('lbl-rounds-total').textContent = String(totalRounds);
+    el('lbl-round').textContent = '1';
+    renderScores();
+    bindCanvasOnce();
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      closeNav();
+      showReadyFirstRound();
+    });
+  });
+
+  el('btn-again').addEventListener('click', () => {
+    el('screen-game').classList.add('hidden');
+    el('screen-setup').classList.remove('hidden');
+    stopTimer();
+    phase = 'idle';
+    hideReadyBanner();
+    el('game-over-panel').classList.add('hidden');
+  });
+
+  el('inp-players').addEventListener('change', () => {
+    const n = Math.min(10, Math.max(1, parseInt(el('inp-players').value, 10) || 1));
+    el('inp-players').value = String(n);
+  });
+})();
+  </script>
+</body>
+</html>

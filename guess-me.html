@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Вгадай мене</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            mystery: { ink: '#0f0f12', paper: '#f7f5f0', mist: '#e8e4dc' },
+          },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    .perspective-flip { perspective: 1600px; }
+    .preserve-3d { transform-style: preserve-3d; -webkit-transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-inner { transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    #flip-inner > .face-front,
+    #flip-inner > .face-back { isolation: isolate; }
+    #flip-inner > .face-front { transform: translateZ(6px); }
+    #flip-inner > .face-back { transform: rotateY(180deg) translateZ(6px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Вгадай мене</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Вгадай<br/>мене</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Один гравець дивиться на ім’я, інші вгадують хто ти.</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <a href="detective-cards.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Детективна гра
+        </a>
+        <span class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-fuchsia-900 text-white dark:bg-fuchsia-950 dark:text-fuchsia-50 shadow-sm border border-fuchsia-900 dark:border-fuchsia-800" aria-current="page">
+          Вгадай мене
+        </span>
+        <a href="draw-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Малюй і вгадай
+        </a>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Що в коробці?
+        </a>
+        <a href="de-tse.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Де це?
+        </a>
+        <a href="telepatiya.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Телепатія
+        </a>
+        <a href="hrestyky-nulyky.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Хрестики-нулики
+        </a>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Або?
+        </a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <div class="px-4 pt-6 pb-4 lg:px-10 lg:pt-8 shrink-0">
+          <div class="max-w-3xl mx-auto text-center lg:text-left animate-[fade-in-up_0.45s_ease-out_forwards] opacity-0" style="animation: gm-fade 0.45s ease-out forwards">
+            <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1">Партійна гра</p>
+            <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white">Хто я?</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">Переверни картку, покажи ім’я тільки собі, потім нехай інші вгадують.</p>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 pb-12 min-h-0">
+          <div class="w-full max-w-3xl">
+            <div class="rounded-2xl shadow-card overflow-visible">
+              <div id="flip-scene" class="perspective-flip w-full aspect-video max-h-[min(52vh,520px)] mx-auto">
+                <div id="flip-inner" class="flip-inner preserve-3d relative w-full h-full">
+                  <div class="face-front absolute inset-0 backface-hidden flex flex-col rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-b from-fuchsia-500 via-purple-600 to-violet-950 dark:from-fuchsia-700 dark:via-purple-900 dark:to-violet-950">
+                    <div class="flex-1 min-h-0 flex flex-col justify-center px-4 sm:px-10 py-6 text-center text-white">
+                      <div id="panel-intro" class="space-y-6">
+                        <p class="font-display text-2xl sm:text-3xl leading-snug drop-shadow-md">Готовий побачити нового мене?</p>
+                        <button type="button" id="btn-yes" class="mx-auto touch-target px-10 py-3.5 rounded-xl font-semibold bg-white/20 text-white ring-1 ring-white/40 hover:bg-white/30 shadow-md active:scale-[0.99] transition backdrop-blur-sm min-w-[140px]">
+                          Так
+                        </button>
+                      </div>
+                      <div id="panel-guess" class="hidden space-y-6">
+                        <p class="font-display text-2xl sm:text-3xl leading-snug drop-shadow-md">Ну що ж, тепер вгадуй</p>
+                        <div class="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center max-w-md mx-auto w-full">
+                          <button type="button" id="btn-hit" class="touch-target flex-1 py-3.5 rounded-xl font-semibold bg-emerald-500/90 text-white ring-1 ring-white/30 hover:bg-emerald-400/90 active:scale-[0.99] transition">
+                            Вгадав
+                          </button>
+                          <button type="button" id="btn-miss" class="touch-target flex-1 py-3.5 rounded-xl font-semibold bg-white/15 text-white ring-1 ring-white/35 hover:bg-white/25 active:scale-[0.99] transition">
+                            Не вгадав
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" id="face-back" class="face-back absolute inset-0 backface-hidden flex flex-col rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-b from-amber-500 via-orange-600 to-rose-950 dark:from-amber-700 dark:via-orange-900 dark:to-rose-950 text-center text-white cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+                    <div class="flex-1 flex flex-col justify-center px-4 sm:px-8 py-6 min-h-0">
+                      <p class="text-[10px] uppercase tracking-[0.25em] text-white/75 mb-3">Ти зараз</p>
+                      <p id="character-name" class="font-display text-2xl sm:text-4xl leading-tight px-2 break-words drop-shadow-lg">—</p>
+                      <p class="text-sm text-white/80 mt-8 group-hover:text-white transition">Натисни будь-де на картці</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes gm-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+
+  <script>
+(function () {
+  const RAW_NAMES = `
+Кріштіану Роналду
+Ліонель Мессі
+Девід Бекхем
+Неймар
+Кіліан Мбаппе
+Майкл Джексон
+Елвіс Преслі
+Джастін Бібер
+Селена Гомес
+Аріана Гранде
+Тейлор Свіфт
+Бейонсе
+Ріанна
+Леді Гага
+Шакіра
+Біллі Айліш
+Dua Lipa
+Брітні Спірс
+Мадонна
+Адель
+Ед Ширан
+Бруно Марс
+Дрейк
+The Weeknd
+Дженніфер Лопес
+Кім Кардаш'ян
+Кайлі Дженнер
+Анджеліна Джолі
+Бред Пітт
+Леонардо Ді Капріо
+Джонні Депп
+Том Круз
+Вілл Сміт
+Дуейн Джонсон
+Джекі Чан
+Містер Бін
+Мерилін Монро
+Одрі Хепберн
+Чарлі Чаплін
+Альберт Ейнштейн
+Ісаак Ньютон
+Леонардо да Вінчі
+Наполеон
+Клеопатра
+Юлій Цезар
+Майкл Джордан
+Кобі Браянт
+Усейн Болт
+Майк Тайсон
+Конор Макгрегор
+Зендея
+Емма Вотсон
+Даніель Редкліфф
+Дженніфер Аністон
+Скарлетт Йоганссон
+Марго Роббі
+Кіану Рівз
+Роберт Дауні-молодший
+Том Голланд
+Дженніфер Лоренс
+Опра Вінфрі
+Ілон Маск
+Білл Гейтс
+Марк Цукерберг
+Стів Джобс
+Містер Біст
+PewDiePie
+Гордон Рамзі
+Девід Аттенборо
+Королева Єлизавета II
+Принцеса Діана
+Принц Гаррі
+Меган Маркл
+Дональд Трамп
+Барак Обама
+Джо Байден
+Володимир Зеленський
+Папа Римський Франциск
+Грета Тунберг
+Мати Тереза
+Міккі Маус
+Мінні Маус
+Дональд Дак
+Гуфі
+Вінні-Пух
+П’ятачок
+Тигрик
+Шрек
+Осел
+Фіона
+Кіт у чоботях
+Попелюшка
+Білосніжка
+Аріель
+Белль
+Жасмин
+Рапунцель
+Мулан
+Ельза
+Анна
+Олаф
+Сімба
+Муфаса
+Нала
+Тимон
+Пумба
+Аладдін
+Джин
+Пітер Пен
+Капітан Гак
+Піноккіо
+Дамбо
+Бембі
+Тарзан
+Робін Гуд
+Леді і Блудько
+Беззубик
+Тоторо
+Маша
+Ведмідь із «Маша і Ведмідь»
+Пеппа Піг
+Джордж Піг
+Губка Боб
+Патрік
+Сквідвард
+Том
+Джеррі
+Скубі-Ду
+Шеґґі
+Багз Банні
+Гаррі Поттер
+Герміона Ґрейнджер
+Рон Візлі
+Гаґрід
+Джек Горобець
+Джеймс Бонд
+Шерлок Холмс
+Ромео
+Джульєтта
+Гарфілд
+Пікачу
+Еш Кетчум
+Маріо
+Луїджі
+Принцеса Піч
+Сонік
+Леді Баг
+Супер-Кіт
+Барбі
+Дональд Трамп
+Володимир Зеленський
+Еммануель Макрон
+Урсула фон дер Ляєн
+Антоніу Кошта
+Джастін Трюдо
+Олаф Шольц
+Джорджа Мелоні
+Реджеп Таїп Ердоган
+Володимир Путін
+Камала Гарріс
+Хілларі Клінтон
+Білл Клінтон
+Джордж Буш
+Ангела Меркель
+Маргарет Тетчер
+Нельсон Мандела
+Махатма Ганді
+Мартін Лютер Кінг
+Вінстон Черчилль
+Джон Кеннеді
+Авраам Лінкольн
+Король Чарльз III
+Принц Вільям
+Кейт Міддлтон
+Єлизавета II
+Принц Філіп
+Принцеса Діана
+Принц Гаррі
+Меган Маркл
+Євген Кошовий
+Володимир Остапчук
+Сергій Притула
+Юрій Ткач
+Гарік Кричевський
+Андрій Бєдняков
+Потап
+MONATIK
+Андрій Данилко
+Вєрка Сердючка
+Оля Полякова
+Маша Єфросиніна
+Леся Нікітюк
+Дмитро Гордон
+Олексій Дурнєв
+MrBeast
+Logan Paul
+Jake Paul
+KSI
+Charli D’Amelio
+Khaby Lame
+Addison Rae
+Emma Chamberlain
+James Charles
+David Dobrik
+Gordon Ramsay
+Jimmy Fallon
+Ellen DeGeneres
+Oprah Winfrey
+Conan O’Brien
+Eminem
+Snoop Dogg
+50 Cent
+Jay-Z
+Kanye West
+Post Malone
+Travis Scott
+Justin Timberlake
+Enrique Iglesias
+Ricky Martin
+Celine Dion
+Mariah Carey
+Katy Perry
+Miley Cyrus
+Demi Lovato
+Camila Cabello
+Olivia Rodrigo
+Sabrina Carpenter
+Christina Aguilera
+Avril Lavigne
+Elton John
+Freddie Mercury
+Mick Jagger
+John Lennon
+Paul McCartney
+Kurt Cobain
+Shania Twain
+Tina Turner
+Whitney Houston
+Amy Winehouse
+Ryan Reynolds
+Ryan Gosling
+Chris Evans
+Chris Hemsworth
+Chris Pratt
+Henry Cavill
+Jason Momoa
+Arnold Schwarzenegger
+Sylvester Stallone
+Bruce Willis
+Jim Carrey
+Adam Sandler
+Ben Stiller
+Owen Wilson
+Jackie Chan
+Rowan Atkinson
+Vin Diesel
+Jason Statham
+Keira Knightley
+Anne Hathaway
+Julia Roberts
+Sandra Bullock
+Natalie Portman
+Gal Gadot
+Emma Stone
+Zendaya
+Megan Fox
+Halle Berry
+Nicole Kidman
+Salma Hayek
+Zinedine Zidane
+Ronaldinho
+Ronaldo Nazário
+Zlatan Ibrahimović
+Luka Modrić
+Mohamed Salah
+Erling Haaland
+Kevin De Bruyne
+Robert Lewandowski
+Virgil van Dijk
+Sergio Ramos
+Karim Benzema
+Andres Iniesta
+Xavi
+Manuel Neuer
+Roger Federer
+Rafael Nadal
+Novak Djokovic
+Serena Williams
+Lewis Hamilton
+Michael Schumacher
+Max Verstappen
+Tyson Fury
+Manny Pacquiao
+Shaquille O’Neal
+LeBron James
+Stephen Curry
+Tiger Woods
+David Beckham
+Usain Bolt
+Морячок Папай
+Бетти Буп
+Хелло Кітті
+Кіт Том
+Миша Джеррі
+Даффі Дак
+Твітті
+Сильвестр
+Road Runner
+Вайл Е. Койот
+Велма
+Дафна
+Скубі-Ду
+Шеггі
+Fred Jones
+Барні Раббл
+Вілма Флінстоун
+Бамм-Бамм
+Смурфета
+Тато Смурф
+Гаргамель
+Астрід
+Гикавка
+Мадагаскарський лев Алекс
+Зебра Марті
+Жираф Мелман
+Глорія
+Король Джуліан
+Міньйон Кевін
+Міньйон Боб
+Міньйон Стюарт
+Гру
+Люсі Вайлд
+Кролик Багз Банні
+Панда По
+Майстер Шифу
+Осел із «Шрека»
+Кіт у чоботях
+Фіона
+Шрек
+Барбі
+Кен
+Hello Kitty
+Пікачу
+Маріо
+Луїджі
+Сонік
+Тінкер Белл
+Гарфілд
+Барсик Леопольд
+`.trim();
+
+  const NAMES = [...new Set(RAW_NAMES.split(/\n/).map((s) => s.trim()).filter(Boolean))];
+
+  let lastPicked = '';
+
+  function pickNext() {
+    if (NAMES.length === 0) return '—';
+    if (NAMES.length === 1) return NAMES[0];
+    let name;
+    let guard = 0;
+    do {
+      name = NAMES[Math.floor(Math.random() * NAMES.length)];
+      guard++;
+    } while (name === lastPicked && guard < 64);
+    lastPicked = name;
+    return name;
+  }
+
+  /** @type {'intro' | 'name' | 'guess'} */
+  let phase = 'intro';
+
+  const flipInner = document.getElementById('flip-inner');
+  const panelIntro = document.getElementById('panel-intro');
+  const panelGuess = document.getElementById('panel-guess');
+  const characterName = document.getElementById('character-name');
+  const faceBack = document.getElementById('face-back');
+
+  function showIntro() {
+    phase = 'intro';
+    panelIntro.classList.remove('hidden');
+    panelGuess.classList.add('hidden');
+    flipInner.classList.remove('is-flipped');
+  }
+
+  function showGuessPanel() {
+    phase = 'guess';
+    panelIntro.classList.add('hidden');
+    panelGuess.classList.remove('hidden');
+    flipInner.classList.remove('is-flipped');
+  }
+
+  document.getElementById('btn-yes').addEventListener('click', () => {
+    if (phase !== 'intro') return;
+    characterName.textContent = pickNext();
+    flipInner.classList.add('is-flipped');
+    phase = 'name';
+  });
+
+  faceBack.addEventListener('click', () => {
+    if (phase !== 'name') return;
+    showGuessPanel();
+  });
+
+  function nextRound() {
+    showIntro();
+  }
+
+  document.getElementById('btn-hit').addEventListener('click', nextRound);
+  document.getElementById('btn-miss').addEventListener('click', nextRound);
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+  }
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) setTheme(true);
+    else setTheme(false);
+  }
+  initTheme();
+
+  document.getElementById('btn-theme')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  document.getElementById('btn-theme-mobile')?.addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+  const sidebar = document.getElementById('sidebar-left');
+  const overlay = document.getElementById('nav-overlay');
+  function openNav() {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeNav() {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('opacity-0', 'pointer-events-none');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('btn-burger')?.addEventListener('click', openNav);
+  document.getElementById('btn-close-nav')?.addEventListener('click', closeNav);
+  overlay?.addEventListener('click', closeNav);
+})();
+  </script>
+</body>
+</html>

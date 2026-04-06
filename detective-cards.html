@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Детективні картки — загадки</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            mystery: {
+              ink: '#0f0f12',
+              paper: '#f7f5f0',
+              mist: '#e8e4dc',
+            },
+          },
+          boxShadow: {
+            card: '0 20px 50px -12px rgba(15, 15, 18, 0.35), 0 8px 24px -8px rgba(15, 15, 18, 0.2)',
+            'card-hover': '0 28px 60px -12px rgba(15, 15, 18, 0.45), 0 12px 32px -8px rgba(15, 15, 18, 0.25)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --flip-duration: 0.75s;
+    }
+    button, a, [role="button"], select {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .perspective-flip { perspective: 1600px; }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-inner {
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    /* Розводимо грані в 3D — інакше під час flip «просвічує» лицьовий текст */
+    #flip-inner > .face-front,
+    #flip-inner > .face-back {
+      isolation: isolate;
+    }
+    #flip-inner > .face-front {
+      transform: translateZ(6px);
+    }
+    #flip-inner > .face-back {
+      transform: rotateY(180deg) translateZ(6px);
+    }
+    @keyframes completion-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+      70% { box-shadow: 0 0 0 18px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .animate-completion { animation: completion-pulse 0.9s ease-out 1; }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up { animation: fade-in-up 0.45s var(--ease-out-expo) forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .touch-target { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body class="font-sans bg-mystery-paper text-mystery-ink antialiased transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile top bar -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md sticky top-0 z-40">
+      <button type="button" id="btn-burger" class="touch-target flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11" aria-label="Меню">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <span class="font-display text-lg tracking-tight">Детективні картки</span>
+      <button type="button" id="btn-theme-mobile" class="touch-target rounded-xl border border-zinc-200 dark:border-zinc-700 w-11 h-11 flex items-center justify-center" aria-label="Тема">
+        <span class="dark:hidden">◐</span>
+        <span class="hidden dark:inline">◑</span>
+      </button>
+    </header>
+
+    <!-- Overlay mobile nav -->
+    <div id="nav-overlay" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Left sidebar -->
+    <aside id="sidebar-left" class="fixed lg:static inset-y-0 left-0 z-50 w-[min(100%,280px)] -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col shadow-xl lg:shadow-none">
+      <div class="p-6 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+        <div class="hidden lg:flex items-start justify-between gap-2">
+          <div>
+            <h1 class="font-display text-2xl leading-tight text-zinc-900 dark:text-white">Детективні<br/>картки</h1>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 leading-relaxed">Логіка, сюжет і тиша перед відповіддю.</p>
+          </div>
+          <button type="button" id="btn-theme" class="shrink-0 touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-sm" aria-label="Перемкнути тему">
+            <span class="dark:hidden">◐</span>
+            <span class="hidden dark:inline">◑</span>
+          </button>
+        </div>
+        <div class="lg:hidden flex justify-between items-center mt-2">
+          <h1 class="font-display text-xl">Меню</h1>
+          <button type="button" id="btn-close-nav" class="touch-target w-10 h-10 rounded-xl border border-zinc-200 dark:border-zinc-700">✕</button>
+        </div>
+      </div>
+      <nav class="flex-1 overflow-y-auto no-scrollbar p-5 pt-2 space-y-2">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-zinc-400 dark:text-zinc-500 mb-2 px-1">Яка гра</p>
+        <button type="button" id="btn-only-game" class="w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-sm border border-zinc-900 dark:border-zinc-100">
+          Детективна гра
+        </button>
+        <a href="guess-me.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Вгадай мене
+        </a>
+        <a href="draw-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Малюй і вгадай
+        </a>
+        <a href="box-guess.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Що в коробці?
+        </a>
+        <a href="de-tse.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Де це?
+        </a>
+        <a href="telepatiya.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Телепатія
+        </a>
+        <a href="hrestyky-nulyky.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Хрестики-нулики
+        </a>
+        <a href="abo.html" class="block w-full touch-target py-3.5 px-4 rounded-2xl text-left font-display text-lg border border-zinc-200 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800/80 transition">
+          Або?
+        </a>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3 px-1 leading-relaxed">Вісім ігор у колекції.</p>
+      </nav>
+    </aside>
+
+    <!-- Center -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div id="play-area" class="flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950">
+        <div class="px-4 pt-6 pb-4 lg:px-10 lg:pt-8 shrink-0">
+          <div id="main-header" class="animate-fade-in-up opacity-0 max-w-3xl mx-auto text-center lg:text-left">
+            <p class="text-xs uppercase tracking-[0.25em] text-zinc-500 dark:text-zinc-400 mb-1" id="game-mode-label">Детективна гра</p>
+            <h2 class="font-display text-2xl lg:text-3xl text-zinc-900 dark:text-white" id="game-title">Нерозгадані історії</h2>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-3 text-sm text-zinc-600 dark:text-zinc-300">
+              <span id="puzzle-number">Загадка —</span>
+              <span class="w-1 h-1 rounded-full bg-zinc-400/60 dark:bg-zinc-500"></span>
+              <span id="difficulty-badge" class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-semibold">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center px-4 pb-10 min-h-0">
+          <div id="card-wrapper" class="w-full max-w-3xl transition-all duration-500 ease-out opacity-0 translate-y-3">
+            <div id="puzzle-card" class="relative rounded-2xl shadow-card overflow-visible">
+              <div id="flip-scene" class="perspective-flip w-full aspect-video max-h-[min(52vh,520px)] mx-auto">
+                <div id="flip-inner" class="flip-inner preserve-3d relative w-full h-full">
+                  <!-- Лицьова: лише текст завдання + кнопка -->
+                  <div class="face-front absolute inset-0 backface-hidden flex flex-col rounded-2xl overflow-hidden border border-white/15" id="face-front">
+                    <div class="flex-1 min-h-0 flex flex-col justify-center px-4 sm:px-8 py-4 sm:py-5 text-center text-white relative overflow-y-auto no-scrollbar">
+                      <div id="card-illustration" class="absolute inset-0 flex items-center justify-center pointer-events-none text-white/20"></div>
+                      <p id="card-question" class="font-display text-base sm:text-lg md:text-xl relative z-10 leading-snug whitespace-pre-line drop-shadow-md">—</p>
+                    </div>
+                    <div class="shrink-0 p-3 sm:p-4 rounded-b-2xl border-t border-white/20 bg-transparent">
+                      <button type="button" id="btn-card-front" class="w-full touch-target py-3 rounded-xl font-semibold bg-black/25 text-white ring-1 ring-white/30 hover:bg-black/35 shadow-md active:scale-[0.99] transition backdrop-blur-[2px]">
+                        Показати відповідь
+                      </button>
+                    </div>
+                  </div>
+                  <!-- Зворотна: суцільний колір складності, лише «Відповідь» + текст + кнопка -->
+                  <div class="face-back absolute inset-0 backface-hidden flex flex-col rounded-2xl overflow-hidden border border-white/15" id="face-back">
+                    <div class="flex-1 min-h-0 flex flex-col justify-center px-4 sm:px-8 py-4 sm:py-5 text-center text-white relative overflow-y-auto no-scrollbar">
+                      <p class="text-[10px] uppercase tracking-[0.25em] text-white/80 mb-2 relative z-10">Відповідь</p>
+                      <p id="card-answer" class="text-sm sm:text-base leading-relaxed whitespace-pre-line drop-shadow-md relative z-10">—</p>
+                    </div>
+                    <div class="shrink-0 p-3 sm:p-4 rounded-b-2xl border-t border-white/20 bg-transparent">
+                      <button type="button" id="btn-card-back" class="w-full touch-target py-3 rounded-xl font-semibold bg-black/25 text-white ring-1 ring-white/30 hover:bg-black/35 shadow-md active:scale-[0.99] transition disabled:opacity-45 disabled:pointer-events-none backdrop-blur-[2px]">
+                        Наступна загадка
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right sidebar -->
+    <aside class="lg:w-[300px] shrink-0 border-t lg:border-t-0 lg:border-l border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
+      <button type="button" id="btn-toggle-progress" class="lg:hidden w-full flex items-center justify-between px-4 py-4 font-semibold text-left touch-target">
+        <span>Прогрес і список</span>
+        <span id="progress-chevron" class="transition-transform">▼</span>
+      </button>
+      <div id="progress-panel" class="hidden lg:block px-4 pb-6 lg:p-6 space-y-6 border-t border-zinc-100 dark:border-zinc-800 lg:border-0">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-3">Прогрес набору</p>
+          <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+            <div id="progress-bar" class="h-full rounded-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-500 w-0"></div>
+          </div>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2" id="progress-text">0 / 0</p>
+        </div>
+        <div class="rounded-sm border border-zinc-200 dark:border-zinc-800 px-3 py-3 bg-mystery-paper/80 dark:bg-zinc-950/40">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">Фільтр</p>
+          <label class="sr-only" for="filter-select">Фільтр загадок</label>
+          <select id="filter-select" class="w-full touch-target py-2.5 px-3 rounded-sm text-sm font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-violet-500/40"></select>
+        </div>
+        <div class="rounded-sm border border-zinc-200 dark:border-zinc-800 px-3 py-3 bg-mystery-paper/80 dark:bg-zinc-950/40">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">Статистика</p>
+          <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span>Пройдено <strong class="text-zinc-900 dark:text-white tabular-nums" id="stat-total">0</strong></span>
+            <span class="text-zinc-300 dark:text-zinc-600">·</span>
+            <span>Завд. <strong class="text-zinc-900 dark:text-white tabular-nums" id="stat-pct">0%</strong></span>
+            <span class="text-zinc-300 dark:text-zinc-600">·</span>
+            <span>Серія <strong class="text-zinc-900 dark:text-white tabular-nums" id="stat-streak">0</strong></span>
+            <span class="text-zinc-300 dark:text-zinc-600">·</span>
+            <span class="text-zinc-500 dark:text-zinc-400 whitespace-nowrap" id="stat-last">Візит: —</span>
+          </p>
+        </div>
+        <div class="rounded-sm border border-zinc-200 dark:border-red-900/20 dark:border-zinc-700 px-3 py-3 bg-mystery-paper/80 dark:bg-zinc-950/40">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-400 mb-2">Нова гра</p>
+          <button type="button" id="btn-reset-game" class="w-full touch-target py-3 px-3 rounded-sm text-sm font-semibold border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-200 dark:hover:bg-red-950/70 transition active:scale-[0.99]">
+            Все спочатку
+          </button>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-2 leading-snug">Скидає прогрес і формує нову випадкову колоду з усіх загадок (порядок кожного разу інший).</p>
+        </div>
+        <div class="rounded-sm border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/30 overflow-hidden">
+          <button type="button" id="btn-puzzles-toggle" class="w-full flex items-center justify-between gap-2 px-3 py-3 text-left touch-target outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500/40">
+            <span class="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Загадки в колоді</span>
+            <span id="puzzles-chevron" class="text-zinc-400 text-sm transition-transform shrink-0">▼</span>
+          </button>
+          <div id="puzzle-dropdown" class="hidden border-t border-zinc-200 dark:border-zinc-700 max-h-52 overflow-y-auto no-scrollbar">
+            <ul id="puzzle-list" class="p-2 space-y-1.5"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+(function () {
+  const STORAGE_KEY = 'detective-cards-v1';
+  const GAME_ID = 'detective-game';
+  const FILTERS = [
+    { id: 'all', label: 'Усі' },
+    { id: 'easy', label: 'Легкі' },
+    { id: 'medium', label: 'Середні' },
+    { id: 'hard', label: 'Складні' },
+    { id: 'special', label: 'Особливі' },
+    { id: 'done', label: 'Пройдені' },
+    { id: 'undone', label: 'Непройдені' },
+    { id: 'fav', label: 'Улюблені' },
+  ];
+
+  const PUZZLES = [
+    {
+      id: 1,
+      title: 'Ласкаво просимо',
+      category: 'Нові ігри',
+      difficulty: 'special',
+      intro: 'Натискай на картку — і починаємо гру.',
+      question: 'Готові?\n\nНатискай на картку\nі починаємо гру.',
+      answer: 'Поїхали.\n\nПочинаємо з наступної загадки у твоєму наборі.',
+      illustration: 'mystery-card',
+      buttonFront: 'Поїхали',
+      flipDirect: true,
+      nextButtonLabel: 'Відкрити наступну загадку',
+    },
+    {
+      id: 2,
+      title: 'Кружка на столі',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Дрібниця видає чужу руку.',
+      question: 'Олена повернулася додому пізно ввечері. У квартирі було тихо, двері зачинені, нічого не зникло. Вона зайшла на кухню, глянула на стіл і відразу зрозуміла, що вдома хтось був. Що її видало?',
+      answer: 'Олена завжди залишала кружку на столі ручкою вправо, а тепер вона стояла ручкою вліво. Для чужої людини це дрібниця, але для неї — точна ознака, що хтось торкався речей.',
+      illustration: 'room',
+    },
+    {
+      id: 3,
+      title: 'Дзвінок уночі',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Коли не варто відчиняти.',
+      question: 'Ігор прокинувся вночі від дзвінка у двері. Він не підійшов до дверей і навіть не подивився у вічко. Замість цього він одразу викликав поліцію. Чому?',
+      answer: 'Ігор нікого не чекав, а дзвінок був у такий час, коли нормальні гості не приходять. Він знав, що це або помилка, або небезпека, і не став ризикувати.',
+      illustration: 'phone',
+    },
+    {
+      id: 4,
+      title: 'Сухий рушник',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Душ без слідів.',
+      question: 'Марина зайшла у ванну, побачила сухий рушник і одразу зрозуміла, що чоловік їй збрехав. Чому?',
+      answer: 'Він сказав, що щойно прийняв душ. Але рушник був абсолютно сухий, отже він не мився і збрехав.',
+      illustration: 'room',
+    },
+    {
+      id: 5,
+      title: 'Вікно й кішка',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Звичка домашнього улюбленця.',
+      question: 'Чоловік повернувся додому, побачив відчинене вікно й усміхнувся замість того, щоб налякатися. Чому?',
+      answer: 'Він зрозумів, що вдома вже є його кішка: вона постійно штовхала кватирку лапою, коли хотіла свіже повітря.',
+      illustration: 'window',
+    },
+    {
+      id: 6,
+      title: 'Чужі черевики',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Очікуваний гість.',
+      question: 'Наталя побачила в коридорі чужі черевики, але не злякалася. Навпаки, вона одразу пішла ставити чайник. Чому?',
+      answer: 'Це були черевики її брата. Вона впізнала їх і зрозуміла, що він зайшов у гості.',
+      illustration: 'room',
+    },
+    {
+      id: 7,
+      title: 'Вода й скло',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Без паніки.',
+      question: 'Чоловік зайшов у кімнату, побачив на підлозі воду і скло, але зовсім не розгубився. Чому?',
+      answer: 'Він одразу зрозумів, що розбилася склянка або ваза. Це було неприємно, але не загадково й не небезпечно.',
+      illustration: 'room',
+    },
+    {
+      id: 8,
+      title: 'Дві ложки в раковині',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Сімейна звичка.',
+      question: 'Оксана побачила дві ложки в раковині й відразу зрозуміла, що син уже вдома. Чому?',
+      answer: 'Вони завжди їли десерт разом двома ложками з однієї миски. Друга ложка була звичною підказкою.',
+      illustration: 'restaurant',
+    },
+    {
+      id: 9,
+      title: 'Порожній лист',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Слова без тексту.',
+      question: 'Жінка прочитала порожній лист і зраділа. Чому?',
+      answer: 'Порожній лист був умовним знаком від близької людини: все добре, але писати відкрито не можна.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 10,
+      title: 'Чайник вимкнений',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Звичка після приходу.',
+      question: 'Андрій зайшов на кухню, побачив вимкнений чайник і зрозумів, що дружина вже вдома. Чому?',
+      answer: 'Дружина завжди після приходу одразу ставила чайник і вимикала його від розетки. Це була її постійна звичка.',
+      illustration: 'tea',
+    },
+    {
+      id: 11,
+      title: 'Квіти у смітнику',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Порядок замість тривоги.',
+      question: 'Чоловік знайшов у смітнику букет квітів і тільки зрадів. Чому?',
+      answer: 'Це були старі зів’ялі квіти, які давно треба було викинути. Отже, вдома навели порядок.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 12,
+      title: 'Музика за стіною',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Нічна зміна вдома.',
+      question: 'Марко почув уночі тиху музику за стіною і зрозумів, що сусід не спить. Але його це не здивувало. Чому?',
+      answer: 'Сусід завжди вмикав музику, коли працював у нічну зміну з дому. Це була його звичка.',
+      illustration: 'room',
+    },
+    {
+      id: 13,
+      title: 'Лимон у холодильнику',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Домовлений сигнал.',
+      question: 'Чоловік відкрив холодильник, побачив лимон і відразу набрав друга. Чому?',
+      answer: 'Лимон був умовним знаком між ними: якщо він лежить на верхній полиці, треба терміново передзвонити.',
+      illustration: 'room',
+    },
+    {
+      id: 14,
+      title: 'Ключ під вазоном',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Звичне місце.',
+      question: 'Жінка знайшла ключ під вазоном і не здивувалася. Чому?',
+      answer: 'Це було звичне місце для запасного ключа.',
+      illustration: 'room',
+    },
+    {
+      id: 15,
+      title: 'Таксі без адреси',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Маршрут на пам’ять.',
+      question: 'Чоловік сів у таксі, нічого не сказав, а водій уже знав, куди їхати. Чому?',
+      answer: 'Водій давно возив його одним і тим самим маршрутом. Адреса була очевидна.',
+      illustration: 'elevator',
+    },
+    {
+      id: 16,
+      title: 'Три тарілки',
+      category: 'Детективні загадки',
+      difficulty: 'easy',
+      intro: 'Раковина пояснює все.',
+      question: 'Жінка побачила в раковині три тарілки, хоча вечеряла сама, і не здивувалася. Чому?',
+      answer: 'Дві тарілки лишилися ще з обіду. Третю вона щойно використала сама.',
+      illustration: 'restaurant',
+    },
+    {
+      id: 17,
+      title: 'Повідомлення дружини',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Стиль видає підміну.',
+      question: 'Роман отримав від дружини повідомлення: «Я вже вдома. Не хвилюйся.» Він прочитав його й одразу поїхав у поліцію. Чому?',
+      answer: 'Його дружина завжди писала «Не хвилюйся :)» або ставила сердечко. Сухий текст без її звичних дрібниць означав, що повідомлення набрала не вона.',
+      illustration: 'phone',
+    },
+    {
+      id: 18,
+      title: 'Перевернутий килимок',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Деталі біля дверей.',
+      question: 'Надія підійшла до дверей своєї квартири, але не стала вставляти ключ у замок. Вона тихо спустилася нижче і викликала поліцію. Що вона помітила?',
+      answer: 'Її килимок лежав перевернутим. Вона точно знала, як його залишила, а отже хтось уже стояв біля дверей або заходив усередину.',
+      illustration: 'room',
+    },
+    {
+      id: 19,
+      title: 'Теплий телевізор',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Номер готелю.',
+      question: 'Андрій зайшов у номер готелю, поставив валізу й за секунду вибіг у коридор. У кімнаті нікого не було видно. Що його видало?',
+      answer: 'Телевізор був теплий. Це означало, що його вимкнули зовсім недавно, отже в номері хтось щойно був.',
+      illustration: 'room',
+    },
+    {
+      id: 20,
+      title: 'Ключ у морозилці',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Схованка порожня.',
+      question: 'Оксана прокинулася від нічного дзвінка в двері, побігла на кухню, відкрила морозилку і лише після цього викликала поліцію. Чому?',
+      answer: 'У морозилці в металевій коробочці лежав запасний ключ. Коли вона перевірила схованку, ключа не було. Це означало, що хтось мав доступ до її квартири.',
+      illustration: 'room',
+    },
+    {
+      id: 21,
+      title: 'Ідеально прибрана кухня',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Зникла чашка.',
+      question: 'Ігор повернувся додому і побачив, що на кухні все ідеально прибрано. Саме це переконало його, що в квартирі хтось був. Чому?',
+      answer: 'Він завжди залишав одну чашку в раковині до ранку. Якщо чашки немає, значить хтось спеціально прибрав слід.',
+      illustration: 'room',
+    },
+    {
+      id: 22,
+      title: 'Книга на столі',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Дитяча звичка.',
+      question: 'Жінка знайшла на столі відкриту книгу й одразу зрозуміла, що дитина вдома. Чому?',
+      answer: 'Дитина завжди відкривала цю книгу на тій самій сторінці з картинкою. Це була її звичка, яку не сплутаєш.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 23,
+      title: 'Монета в темряві',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Хтось поруч.',
+      question: 'Чоловік почув, як у темряві впала монета, і це врятувало йому життя. Як?',
+      answer: 'Він зрозумів, що в кімнаті є ще хтось. Якби нікого не було, монета не могла б впасти сама саме в цей момент.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 24,
+      title: 'Порожні конверти',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Лічильник небезпеки.',
+      question: 'Марта кілька днів поспіль отримувала порожні конверти. На четвертий день вона одразу поїхала до брата. Чому?',
+      answer: 'Порожні конверти були домовленим сигналом. Кількість конвертів означала рівень небезпеки. Четвертий означав: діяти негайно.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 25,
+      title: 'Годинник і час події',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Алібі тріскається.',
+      question: 'Чоловік поглянув на годинник у кімнаті й зрозумів, що співрозмовник бреше про час події. Чому?',
+      answer: 'Годинник зупинився раніше або після удару/аварії, і людина назвала час, який не збігався з реальним. Це зламало алібі.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 26,
+      title: 'Ноутбук після від’їзду',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Тепло й вкладки.',
+      question: 'Жінка відкрила ноутбук і відразу зрозуміла, що ним хтось користувався. Що її видало?',
+      answer: 'Корпус був теплий, а ще були відкриті вкладки, яких вона не залишала.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 27,
+      title: 'Сіль на підлозі',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Готують свято.',
+      question: 'Чоловік побачив на кухні сіль на підлозі і зрозумів, що сталося щось хороше. Чому?',
+      answer: 'У домі сіль розсипали перед приготуванням святкової вечері або випічки. Це означало, що вдома готують щось особливе.',
+      illustration: 'room',
+    },
+    {
+      id: 28,
+      title: 'Чек у кишені',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Подарунок, а не зрада.',
+      question: 'Жінка знайшла чек у кишені чоловіка і зовсім не розсердилася. Навпаки, посміхнулася. Чому?',
+      answer: 'Чек був із магазину, де продавали річ, про яку вона давно мріяла. Вона зрозуміла, що він готує подарунок.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 29,
+      title: 'Не шукай мене',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Жарт стає картою.',
+      question: 'На столі лежала записка «Не шукай мене», і чоловік одразу зрозумів, де саме треба шукати. Чому?',
+      answer: 'Цю фразу його дружина колись жартома завжди писала перед поїздкою в одне конкретне місце. Для нього це була пряма підказка, а не заборона.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 30,
+      title: 'Мокра ванна',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Чужа звичка.',
+      question: 'Жінка побачила мокру підлогу у ванній і зрозуміла, що чоловік удома не один. Чому?',
+      answer: 'Чоловік ніколи не залишав воду на підлозі, а от його сестра або гостя завжди так робила. Вона впізнала чужу звичку.',
+      illustration: 'room',
+    },
+    {
+      id: 31,
+      title: 'Двічі кашлянули',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Код за дверима.',
+      question: 'Чоловік почув два короткі кашлі за дверима і не відкрив. Чому?',
+      answer: 'У них із близькою людиною був домовлений сигнал: два кашлі означають небезпеку або що двері відкривати не можна.',
+      illustration: 'room',
+    },
+    {
+      id: 32,
+      title: 'Зникло світло',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Темрява знімає маску.',
+      question: 'У квартирі раптом зникло світло, і саме це допомогло виявити брехню. Як?',
+      answer: 'Коли стало тихо й темно, стало чути або видно те, що раніше маскувалося: наприклад, працюючий телефон, інший голос чи рух у кімнаті. Людина казала, що вона сама, але це вже було неправдою.',
+      illustration: 'room',
+    },
+    {
+      id: 33,
+      title: 'Дитячий малюнок',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Свідок на папері.',
+      question: 'Жінка побачила дитячий малюнок і одразу подзвонила в поліцію. Чому?',
+      answer: 'На малюнку дитина зобразила щось важливе, що випадково побачила: зброю, сліди насильства, сховану людину або підозрілу деталь, яку дорослі не помічали.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 34,
+      title: 'Ліфт і погляд униз',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Шахта не бреше.',
+      question: 'Чоловік зайшов у ліфт, подивився вниз і відразу вийшов. Чому?',
+      answer: 'Він побачив у шахті або в щілині підлоги щось підозріле: слід, предмет, тінь чи відсутність кабіни там, де вона мала бути.',
+      illustration: 'elevator',
+    },
+    {
+      id: 35,
+      title: 'Коробка цукерок',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Не новий подарунок.',
+      question: 'На столі стояла коробка цукерок. Жінка подивилася на неї й одразу зрозуміла, що це не подарунок. Чому?',
+      answer: 'Коробка вже була розкрита раніше. Справжній подарунок так не виглядає.',
+      illustration: 'mystery-card',
+    },
+    {
+      id: 36,
+      title: 'Батарея й мокрий одяг',
+      category: 'Детективні загадки',
+      difficulty: 'medium',
+      intro: 'Слід гостей.',
+      question: 'Чоловік подивився на батарею опалення і зрозумів, що вдома були гості. Чому?',
+      answer: 'На батареї сушили чужі мокрі речі. Він жив сам і точно знав, що цього не робив.',
+      illustration: 'room',
+    },
+    {
+      id: 37,
+      title: 'Запах у коридорі',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Парфуми не брешуть.',
+      question: 'Анна повернулася додому раніше звичного. Двері були зачинені, ланцюжок усередині не накинутий, слідів злому не було. Вона зайшла, пройшла коридор, нічого дивного не побачила, але одразу вийшла, зачинила двері ззовні і подзвонила в поліцію. Поліція знайшла в квартирі чоловіка, який ховався. Що видало його присутність?',
+      answer: 'Анна відчула слабкий запах своїх парфумів у коридорі. Вона ними не користувалася вже кілька днів і тримала флакон у спальні. Це означало, що хтось заходив до її кімнати й торкався речей.',
+      illustration: 'room',
+    },
+    {
+      id: 38,
+      title: 'Стілець біля дверей',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Ніжки не ті.',
+      question: 'Чоловік щовечора ставив біля дверей один і той самий стілець. Одного разу, повернувшись, він побачив стілець на місці й усе одно зрозумів, що хтось був у квартирі. Як?',
+      answer: 'Стілець стояв правильно, але ніжки були повернуті інакше. Тобто його підняли, відсунули і поставили назад майже так само. Чужа людина не знала точного положення.',
+      illustration: 'room',
+    },
+    {
+      id: 39,
+      title: 'Голосове від сестри',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Звернення не своє.',
+      question: 'Марко отримав голосове повідомлення від сестри. Її голос був спокійним, текст звичайним, ніяких криків чи шуму. Проте він одразу викликав поліцію. Чому?',
+      answer: 'Сестра ніколи не називала його повним ім’ям, а тільки домашнім скороченням. У голосовому вона звернулася до нього інакше, отже говорила під тиском або не сама записувала текст.',
+      illustration: 'phone',
+    },
+    {
+      id: 40,
+      title: 'Голос батька',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Без імені — тривога.',
+      question: 'Олег зайшов у квартиру батька. Той сказав із кімнати, що все добре і заходити не треба. Олег не послухав і відразу викликав швидку. Що його насторожило?',
+      answer: 'Батько завжди кликав його по імені, а цього разу сказав без звертання і неприродно рівним голосом. Олег зрозумів, що батько або не сам, або йому зле.',
+      illustration: 'phone',
+    },
+    {
+      id: 41,
+      title: 'Вікно й смужка пилу',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Рама «занадто чиста».',
+      question: 'Жінка щодня зранку залишала вікно на кухні трохи прочиненим. Одного разу повернулась і побачила, що вікно відкрите точно так само, як і завжди, але відразу зрозуміла: у квартирі хтось був. Чому?',
+      answer: 'На рамі не було пилової смужки, яка завжди лишалася на одному місці. Хтось повністю закривав вікно, а потім відкрив назад, намагаючись нічого не видати.',
+      illustration: 'window',
+    },
+    {
+      id: 42,
+      title: 'Картина рівно',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Ідеальність підозріла.',
+      question: 'Ірина повернулася додому й побачила, що її картина висить рівно. Саме це змусило її перевірити спальню, де справді ховався злодій. Чому?',
+      answer: 'Картина ніколи не висіла ідеально рівно — вона давно трохи криво трималася. Хтось зачепив її, а потім спробував «акуратно» виправити, не знаючи, як вона виглядала насправді.',
+      illustration: 'room',
+    },
+    {
+      id: 43,
+      title: 'Ключ і замок',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Механізм інший.',
+      question: 'Жінка дістала з сумки ключі, але не відкрила квартиру, бо зрозуміла, що замок уже відкривали. Ніяких подряпин, пошкоджень чи слідів злому не було. Що її видало?',
+      answer: 'Вона залишала ключ у замку завжди в одному положенні зсередини або знала, як повертається язичок замка після зачинення. Положення механізму було іншим, ніж мало бути після її ранкового виходу.',
+      illustration: 'room',
+    },
+    {
+      id: 44,
+      title: 'Сон і заставка з бару',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Фон видає місце.',
+      question: 'Чоловік повернувся з відрядження на день раніше. Дружина телефоном сказала, що спить. Він послухав її кілька секунд і замість дому поїхав у поліцію. Чому?',
+      answer: 'На фоні він почув звук телевізійної заставки, яка щовечора звучала в барі під будинком її знайомого. Тобто вона брехала не лише про сон, а й про місце, де перебувала.',
+      illustration: 'phone',
+    },
+    {
+      id: 45,
+      title: 'Тарілка супу',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Дідусь не вийшов.',
+      question: 'Аня прийшла додому, побачила на столі недоторкану тарілку супу й зрозуміла, що сталося щось погане. Чому?',
+      answer: 'Її дідусь ніколи не пропускав обід: навіть якщо почувався кепсько, він завжди хоча б сідав до столу. Недоторкана тарілка означала, що він навіть не зміг вийти з кімнати.',
+      illustration: 'restaurant',
+    },
+    {
+      id: 46,
+      title: 'Фото з готелю',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Зарядка знайома.',
+      question: 'Чоловік отримав фото нібито з готелю від своєї дружини й одразу зрозумів, що вона бреше. На фото не було ні людей, ні дат, ні геолокації. Що її видало?',
+      answer: 'На тумбочці біля ліжка було видно їхню домашню зарядку з подряпиною, яку він добре знав. Фото було зроблене не в готелі, а вдома або в іншому знайомому місці.',
+      illustration: 'phone',
+    },
+    {
+      id: 47,
+      title: 'Шухляда занадто акуратна',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Пастка на злодія.',
+      question: 'Дівчина щовечора перевіряла одну й ту саму шухляду. Коли одного разу все всередині лежало ідеально, вона злякалася більше, ніж якби речі були розкидані. Чому?',
+      answer: 'Вона спеціально залишала речі в шухляді трохи безладувато, щоб бачити, чи хтось туди заглядав. Ідеальний порядок означав, що хтось шукав там щось і потім «акуратно» все склав.',
+      illustration: 'room',
+    },
+    {
+      id: 48,
+      title: 'Дихання в темряві',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Тиша не та.',
+      question: 'Олексій увійшов до квартири, не вмикаючи світла, пройшов кілька кроків і відразу сказав: «Виходь, я знаю, що ти тут». Звідки він це знав?',
+      answer: 'У темряві він почув не природну тишу квартири, а дуже тихе, стримане дихання. Той, хто ховався, не міг повністю його заглушити.',
+      illustration: 'room',
+    },
+    {
+      id: 49,
+      title: 'Ножі в підставці',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Один не так.',
+      question: 'Чоловік зайшов на кухню, побачив, що ножі стоять у підставці як завжди, і все одно зрозумів, що один із них недавно брали. Як?',
+      answer: 'Один ніж був вставлений лезом в інший бік. Для чужої людини це дрібниця, але господар завжди ставив їх однаково.',
+      illustration: 'room',
+    },
+    {
+      id: 50,
+      title: 'Я в порядку',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Слова не її.',
+      question: 'Марина отримала коротке повідомлення: «Я в порядку». Вона прочитала його й відразу зрозуміла, що відправник у небезпеці. Чому?',
+      answer: 'Ця людина ніколи не писала «в порядку», а завжди «все ок» або «норм». Незвичний вибір слів означав, що повідомлення диктували або писали під контролем.',
+      illustration: 'phone',
+    },
+    {
+      id: 51,
+      title: 'Ручка на столі',
+      category: 'Детективні загадки',
+      difficulty: 'hard',
+      intro: 'Завжди в кишені.',
+      question: 'Чоловік повернувся додому й побачив, що на столі лежить його ручка. Саме це переконало його, що в квартиру заходили. Чому?',
+      answer: 'Він завжди носив цю ручку із собою в кишені піджака і точно не залишав її вдома. Якщо ручка лежала на столі, значить хтось рився в його речах і випадково забув повернути її на місце.',
+      illustration: 'mystery-card',
+    },
+  ];
+
+  const DIFFICULTY_STYLES = {
+    easy: {
+      label: 'Легка',
+      cardFace:
+        'bg-gradient-to-b from-emerald-400 via-emerald-600 to-emerald-900 dark:from-emerald-600 dark:via-emerald-800 dark:to-emerald-950',
+      cardBackSolid: 'bg-emerald-800 dark:bg-emerald-950',
+      badge: 'bg-emerald-100/90 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
+      listBar: 'border-l-emerald-500',
+    },
+    medium: {
+      label: 'Середня',
+      cardFace:
+        'bg-gradient-to-b from-amber-400 via-amber-600 to-amber-900 dark:from-amber-600 dark:via-amber-800 dark:to-amber-950',
+      cardBackSolid: 'bg-amber-800 dark:bg-amber-950',
+      badge: 'bg-amber-100/90 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
+      listBar: 'border-l-amber-500',
+    },
+    hard: {
+      label: 'Складна',
+      cardFace:
+        'bg-gradient-to-b from-red-400 via-red-600 to-red-950 dark:from-red-700 dark:via-red-900 dark:to-red-950',
+      cardBackSolid: 'bg-red-700 dark:bg-red-950',
+      badge: 'bg-red-100/90 text-red-900 dark:bg-red-900/50 dark:text-red-200',
+      listBar: 'border-l-red-500',
+    },
+    special: {
+      label: 'Особлива',
+      cardFace:
+        'bg-gradient-to-b from-violet-400 via-indigo-600 to-violet-950 dark:from-violet-700 dark:via-indigo-900 dark:to-violet-950',
+      cardBackSolid: 'bg-violet-800 dark:bg-violet-950',
+      badge: 'bg-violet-100/90 text-violet-900 dark:bg-violet-900/50 dark:text-violet-200',
+      listBar: 'border-l-violet-500',
+    },
+  };
+
+  const ILLUSTRATIONS = {
+    'mystery-card': `<svg viewBox="0 0 200 240" class="w-48 h-56 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="24" y="32" width="152" height="176" rx="2"/><path d="M48 64h104M48 88h72M48 112h104M48 136h56"/><circle cx="130" cy="184" r="18"/><path d="M122 184l6 6 14-14"/></svg>`,
+    tea: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M56 88h72v64H56z"/><path d="M128 104h16a16 16 0 010 32h-16"/><path d="M68 152v32h48v-32"/><ellipse cx="92" cy="88" rx="36" ry="10"/></svg>`,
+    elevator: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="52" y="40" width="96" height="168" rx="2"/><path d="M76 40v168M124 40v168"/><rect x="84" y="168" width="32" height="24" rx="2"/><circle cx="92" cy="180" r="3"/><circle cx="108" cy="180" r="3"/></svg>`,
+    room: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M40 200V88l60-40 60 40v112"/><rect x="72" y="120" width="56" height="48" rx="2"/><path d="M88 104l-8-8M112 96l8 8"/></svg>`,
+    phone: `<svg viewBox="0 0 200 240" class="w-40 h-48 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="72" y="48" width="56" height="100" rx="8"/><circle cx="100" cy="180" r="14"/><path d="M88 72h24M88 88h24M88 104h16"/></svg>`,
+    desert: `<svg viewBox="0 0 200 240" class="w-48 h-56 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M32 160c24-24 40-8 64-32s40-8 72-24v64H32z"/><circle cx="140" cy="72" r="20"/><path d="M96 176l8-20 6 12 10-28 8 24"/></svg>`,
+    restaurant: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="100" cy="200" rx="64" ry="12"/><path d="M52 88h96v96H52z"/><path d="M68 104h64M68 128h48"/><path d="M100 56v32"/></svg>`,
+    window: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="48" y="48" width="104" height="120" rx="2"/><path d="M100 48v120M48 108h104"/><circle cx="156" cy="72" r="10"/><path d="M152 76l8-8"/></svg>`,
+    rain: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M40 64c12-20 48-20 60 0s48 20 60 0"/><path d="M56 96v40M80 88v48M104 96v40M128 88v48M72 120v32M96 112v36"/><ellipse cx="100" cy="200" rx="40" ry="8"/></svg>`,
+    funeral: `<svg viewBox="0 0 200 240" class="w-44 h-52 text-current" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M100 40l-32 48h64z"/><rect x="76" y="88" width="48" height="96"/><path d="M52 184h96"/><circle cx="130" cy="72" r="10"/><path d="M126 76l8 6"/></svg>`,
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const p = JSON.parse(raw);
+      return {
+        filter: p.filter || 'all',
+        orders: p.orders || {},
+        indices: p.indices || {},
+        completed: p.completed || {},
+        skipped: p.skipped || {},
+        favorites: new Set(p.favorites || []),
+        lastVisit: p.lastVisit || null,
+        streak: p.streak || 0,
+        lastStreakDate: p.lastStreakDate || null,
+      };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function defaultState() {
+    return {
+      filter: 'all',
+      orders: {},
+      indices: {},
+      completed: {},
+      skipped: {},
+      favorites: new Set(),
+      lastVisit: null,
+      streak: 0,
+      lastStreakDate: null,
+    };
+  }
+
+  let state = loadState();
+  let puzzleMenuOpen = false;
+
+  function saveState() {
+    const p = {
+      filter: state.filter,
+      orders: state.orders,
+      indices: state.indices,
+      completed: state.completed,
+      skipped: state.skipped,
+      favorites: [...state.favorites],
+      lastVisit: state.lastVisit,
+      streak: state.streak,
+      lastStreakDate: state.lastStreakDate,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+  }
+
+  function updateStreak() {
+    const today = new Date().toDateString();
+    state.lastVisit = new Date().toISOString();
+    if (state.lastStreakDate === today) {
+      saveState();
+      return;
+    }
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    if (state.lastStreakDate === y.toDateString()) {
+      state.streak = (state.streak || 0) + 1;
+    } else {
+      state.streak = 1;
+    }
+    state.lastStreakDate = today;
+    saveState();
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function puzzleById(id) {
+    return PUZZLES.find((p) => p.id === id);
+  }
+
+  function basePoolForMode() {
+    return [...PUZZLES];
+  }
+
+  function applyFilter(pool, filterId) {
+    let list = [...pool];
+    if (filterId === 'easy') list = list.filter((p) => p.difficulty === 'easy');
+    else if (filterId === 'medium') list = list.filter((p) => p.difficulty === 'medium');
+    else if (filterId === 'hard') list = list.filter((p) => p.difficulty === 'hard');
+    else if (filterId === 'special') list = list.filter((p) => p.difficulty === 'special');
+    else if (filterId === 'done') list = list.filter((p) => state.completed[p.id]);
+    else if (filterId === 'undone') list = list.filter((p) => !state.completed[p.id]);
+    else if (filterId === 'fav') list = list.filter((p) => state.favorites.has(String(p.id)));
+    return list;
+  }
+
+  function orderKey(filterId) {
+    return GAME_ID + '|' + filterId;
+  }
+
+  function buildShuffledOrder(filterId) {
+    const pool = applyFilter(basePoolForMode(), filterId);
+    const ids = pool.map((p) => p.id);
+    if (!ids.length) return [];
+    return shuffle(ids);
+  }
+
+  function getOrderedIds(filterId) {
+    const pool = applyFilter(basePoolForMode(), filterId);
+    const poolSig = pool
+      .map((p) => p.id)
+      .sort((a, b) => a - b)
+      .join(',');
+    const key = orderKey(filterId);
+    const stored = state.orders[key];
+    if (stored && stored.sig === poolSig && Array.isArray(stored.ids)) {
+      const valid = stored.ids.filter((id) => pool.some((p) => p.id === id));
+      const missing = pool.map((p) => p.id).filter((id) => !valid.includes(id));
+      if (missing.length === 0 && valid.length === pool.length) return valid;
+    }
+    const ids = buildShuffledOrder(filterId);
+    state.orders[key] = { sig: poolSig, ids };
+    saveState();
+    return ids;
+  }
+
+  function getCurrentIndex(filterId, len) {
+    const key = orderKey(filterId);
+    let idx = state.indices[key] ?? 0;
+    if (idx >= len) idx = Math.max(0, len - 1);
+    if (idx < 0) idx = 0;
+    state.indices[key] = idx;
+    return idx;
+  }
+
+  function setCurrentIndex(filterId, idx) {
+    const key = orderKey(filterId);
+    state.indices[key] = idx;
+    saveState();
+  }
+
+  function resetEntireGame() {
+    state.completed = {};
+    state.skipped = {};
+    state.favorites = new Set();
+    state.orders = {};
+    state.indices = {};
+    state.filter = 'all';
+    saveState();
+  }
+
+  const el = (id) => document.getElementById(id);
+
+  function setTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    localStorage.setItem('detective-cards-theme', dark ? 'dark' : 'light');
+  }
+
+  function initTheme() {
+    const t = localStorage.getItem('detective-cards-theme');
+    if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      setTheme(true);
+    } else {
+      setTheme(false);
+    }
+  }
+
+  function toggleTheme() {
+    setTheme(!document.documentElement.classList.contains('dark'));
+  }
+
+  function currentOrderedIds() {
+    return getOrderedIds(state.filter);
+  }
+
+  function currentPuzzle() {
+    const ids = currentOrderedIds();
+    if (!ids.length) return null;
+    const idx = getCurrentIndex(state.filter, ids.length);
+    return puzzleById(ids[idx]);
+  }
+
+  function bindFilterSelectOnce() {
+    const sel = el('filter-select');
+    if (!sel || sel.dataset.bound) return;
+    sel.dataset.bound = '1';
+    sel.addEventListener('change', () => {
+      state.filter = sel.value;
+      saveState();
+      renderAll();
+    });
+  }
+
+  function syncFilterSelect() {
+    bindFilterSelectOnce();
+    const sel = el('filter-select');
+    if (!sel) return;
+    sel.innerHTML = FILTERS.map((f) => `<option value="${f.id}">${f.label}</option>`).join('');
+    sel.value = state.filter;
+    if (!FILTERS.some((f) => f.id === sel.value)) {
+      sel.value = 'all';
+      state.filter = 'all';
+      saveState();
+    }
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' });
+    } catch {
+      return '—';
+    }
+  }
+
+  function totalCompletedCount() {
+    return PUZZLES.filter((p) => state.completed[p.id]).length;
+  }
+
+  function renderStats() {
+    const total = totalCompletedCount();
+    el('stat-total').textContent = String(total);
+    const pct = Math.round((total / PUZZLES.length) * 100);
+    el('stat-pct').textContent = pct + '%';
+    el('stat-streak').textContent = String(state.streak || 0);
+    el('stat-last').textContent = state.lastVisit ? 'Візит: ' + formatDate(state.lastVisit) : 'Візит: —';
+  }
+
+  function renderProgressPanel() {
+    const ids = currentOrderedIds();
+    const completedInSet = ids.filter((id) => state.completed[id]).length;
+    const pct = ids.length ? Math.round((completedInSet / ids.length) * 100) : 0;
+    el('progress-bar').style.width = pct + '%';
+    el('progress-text').textContent = `${completedInSet} / ${ids.length} у поточному наборі`;
+  }
+
+  function statusForId(id, activeId) {
+    if (state.completed[id]) return { label: 'пройдено', cls: 'text-emerald-600 dark:text-emerald-400' };
+    if (state.skipped[id]) return { label: 'пропущено', cls: 'text-amber-600 dark:text-amber-400' };
+    if (id === activeId) return { label: 'активна', cls: 'text-violet-600 dark:text-violet-400' };
+    return { label: 'в черзі', cls: 'text-zinc-400' };
+  }
+
+  function renderPuzzleList() {
+    const ids = currentOrderedIds();
+    const active = currentPuzzle();
+    const activeId = active ? active.id : null;
+    const listEl = el('puzzle-list');
+    if (!ids.length) {
+      listEl.innerHTML = `<li class="text-sm text-zinc-500 px-2 py-4">Немає загадок за цим фільтром. Оберіть «Усі».</li>`;
+      return;
+    }
+    listEl.innerHTML = ids
+      .map((id, i) => {
+        const p = puzzleById(id);
+        const st = statusForId(id, activeId);
+        const date = state.completed[id] ? formatDate(state.completed[id]) : '—';
+        const diff = DIFFICULTY_STYLES[p.difficulty] || DIFFICULTY_STYLES.medium;
+        const isActive = id === activeId;
+        const bar = diff.listBar || 'border-l-zinc-400';
+        return `
+        <li>
+          <button type="button" data-goto="${i}" class="puzzle-row w-full text-left rounded-sm border border-zinc-200/80 dark:border-zinc-700/70 bg-white/80 dark:bg-zinc-900/50 pl-2 pr-2 py-2 transition touch-target outline-none focus-visible:ring-2 focus-visible:ring-violet-500/30 active:scale-[0.99] ${isActive ? 'ring-1 ring-violet-500/50 ' + bar + ' border-l-[3px]' : 'border-l-[3px] border-l-transparent'}">
+            <div class="flex items-center justify-between gap-2 pl-0.5">
+              <span class="font-semibold text-xs tabular-nums text-zinc-800 dark:text-zinc-100">№${i + 1}</span>
+              <span class="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded-sm ${diff.badge} shrink-0">${diff.label}</span>
+            </div>
+            <p class="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-1 pl-0.5">${p.title}</p>
+            <p class="text-[10px] mt-0.5 pl-0.5 ${st.cls}">${st.label} · ${date}</p>
+          </button>
+        </li>`;
+      })
+      .join('');
+
+    listEl.querySelectorAll('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-goto'), 10);
+        setCurrentIndex(state.filter, i);
+        puzzleMenuOpen = false;
+        el('puzzle-dropdown').classList.add('hidden');
+        el('puzzles-chevron').style.transform = '';
+        resetCardUI();
+        renderCard(true);
+        renderPuzzleList();
+        renderProgressPanel();
+      });
+    });
+  }
+
+  function resetCardUI() {
+    el('flip-inner').classList.remove('is-flipped');
+  }
+
+  function syncBackButton() {
+    const p = currentPuzzle();
+    const ids = currentOrderedIds();
+    if (!ids.length || !p) return;
+    const idx = getCurrentIndex(state.filter, ids.length);
+    const atEnd = idx >= ids.length - 1;
+    const bb = el('btn-card-back');
+    bb.disabled = atEnd;
+    bb.textContent = atEnd ? 'Це була остання загадка' : p.nextButtonLabel || 'Наступна загадка';
+  }
+
+  function renderCard(animate) {
+    const p = currentPuzzle();
+    const wrap = el('card-wrapper');
+    const play = el('play-area');
+    const scene = el('flip-scene');
+    if (animate) {
+      wrap.classList.add('opacity-0', 'translate-y-3');
+      requestAnimationFrame(() => {
+        wrap.classList.remove('opacity-0', 'translate-y-3');
+      });
+    } else {
+      wrap.classList.remove('opacity-0', 'translate-y-3');
+    }
+
+    el('main-header').classList.remove('opacity-0');
+
+    if (!p) {
+      play.className = 'flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950';
+      el('game-title').textContent = 'Немає загадок';
+      el('game-mode-label').textContent = 'Детективна гра';
+      el('puzzle-number').textContent = '—';
+      el('difficulty-badge').textContent = '—';
+      if (scene) scene.classList.add('invisible');
+      return;
+    }
+
+    if (scene) scene.classList.remove('invisible');
+
+    const ids = currentOrderedIds();
+    const idx = getCurrentIndex(state.filter, ids.length);
+    const diff = DIFFICULTY_STYLES[p.difficulty] || DIFFICULTY_STYLES.medium;
+
+    play.className = 'flex-1 flex flex-col min-h-0 bg-zinc-100 dark:bg-zinc-950';
+
+    el('game-mode-label').textContent = 'Детективна гра';
+    el('game-title').textContent = 'Нерозгадані історії';
+    el('puzzle-number').textContent = `Загадка ${idx + 1} з ${ids.length}`;
+    el('difficulty-badge').textContent = diff.label;
+    el('difficulty-badge').className = 'inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-semibold ' + diff.badge;
+
+    const faceBase =
+      'absolute inset-0 backface-hidden flex flex-col rounded-2xl overflow-hidden border border-white/15 ';
+    const grad = diff.cardFace || DIFFICULTY_STYLES.medium.cardFace;
+    const solid = diff.cardBackSolid || DIFFICULTY_STYLES.medium.cardBackSolid;
+    el('face-front').className = faceBase + 'face-front ' + grad;
+    el('face-back').className = faceBase + 'face-back ' + solid;
+
+    el('card-question').textContent = p.question;
+    el('card-answer').textContent = p.answer;
+
+    el('card-illustration').className =
+      'absolute inset-0 flex items-center justify-center pointer-events-none text-white/25';
+    const illo = ILLUSTRATIONS[p.illustration] || ILLUSTRATIONS['mystery-card'];
+    el('card-illustration').innerHTML = illo;
+
+    el('btn-card-front').textContent = p.flipDirect ? p.buttonFront || 'Поїхали' : 'Показати відповідь';
+
+    syncBackButton();
+
+    el('puzzle-card').classList.remove('animate-completion');
+  }
+
+  function markCompleted(puzzle) {
+    if (!puzzle || state.completed[puzzle.id]) return;
+    state.completed[puzzle.id] = new Date().toISOString();
+    saveState();
+    el('puzzle-card').classList.add('animate-completion');
+    setTimeout(() => el('puzzle-card').classList.remove('animate-completion'), 1000);
+  }
+
+  function goNext() {
+    const ids = currentOrderedIds();
+    if (!ids.length) return;
+    let idx = getCurrentIndex(state.filter, ids.length);
+    if (idx < ids.length - 1) {
+      idx++;
+      setCurrentIndex(state.filter, idx);
+      resetCardUI();
+      renderCard(true);
+    }
+    renderPuzzleList();
+    renderProgressPanel();
+    renderStats();
+  }
+
+  function openMobileNav() {
+    el('sidebar-left').classList.remove('-translate-x-full');
+    el('nav-overlay').classList.remove('opacity-0', 'pointer-events-none');
+  }
+
+  function closeMobileNav() {
+    el('sidebar-left').classList.add('-translate-x-full');
+    el('nav-overlay').classList.add('opacity-0', 'pointer-events-none');
+  }
+
+  function wireEvents() {
+    el('btn-burger').addEventListener('click', openMobileNav);
+    el('btn-close-nav').addEventListener('click', closeMobileNav);
+    el('nav-overlay').addEventListener('click', closeMobileNav);
+    el('btn-theme').addEventListener('click', toggleTheme);
+    el('btn-theme-mobile').addEventListener('click', toggleTheme);
+
+    el('btn-toggle-progress').addEventListener('click', () => {
+      const panel = el('progress-panel');
+      const chev = el('progress-chevron');
+      panel.classList.toggle('hidden');
+      chev.style.transform = panel.classList.contains('hidden') ? '' : 'rotate(180deg)';
+    });
+
+    el('btn-puzzles-toggle').addEventListener('click', () => {
+      puzzleMenuOpen = !puzzleMenuOpen;
+      el('puzzle-dropdown').classList.toggle('hidden', !puzzleMenuOpen);
+      el('puzzles-chevron').style.transform = puzzleMenuOpen ? 'rotate(180deg)' : '';
+    });
+
+    el('btn-reset-game').addEventListener('click', () => {
+      if (
+        !confirm(
+          'Почати гру спочатку?\n\nУвесь прогрес по загадках, пропуски та улюблене скинуться. Колода знову перемішається у випадковому порядку.'
+        )
+      ) {
+        return;
+      }
+      resetEntireGame();
+      puzzleMenuOpen = false;
+      resetCardUI();
+      renderAll();
+    });
+
+    el('btn-only-game').addEventListener('click', () => {
+      el('flip-scene')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      closeMobileNav();
+    });
+
+    el('btn-card-front').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const p = currentPuzzle();
+      if (!p || el('flip-inner').classList.contains('is-flipped')) return;
+      el('flip-inner').classList.add('is-flipped');
+      markCompleted(p);
+      syncBackButton();
+      renderStats();
+      renderPuzzleList();
+      renderProgressPanel();
+    });
+
+    el('btn-card-back').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (el('btn-card-back').disabled) return;
+      goNext();
+    });
+  }
+
+  function renderAll() {
+    syncFilterSelect();
+    renderStats();
+    renderProgressPanel();
+    renderPuzzleList();
+    resetCardUI();
+    renderCard(false);
+    el('puzzle-dropdown').classList.toggle('hidden', !puzzleMenuOpen);
+    el('puzzles-chevron').style.transform = puzzleMenuOpen ? 'rotate(180deg)' : '';
+  }
+
+  initTheme();
+  updateStreak();
+  wireEvents();
+  renderAll();
+})();
+  </script>
+</body>
+</html>
